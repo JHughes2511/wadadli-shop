@@ -58,7 +58,7 @@ img[src*="/img/posters/"]{padding:12%;box-sizing:border-box;object-fit:contain !
 @media (min-width:900px){.dual1{width:50% !important}.dual2{display:block;left:50% !important;width:50% !important}}
 /* Favorites heart in the header is for desktop; on phones favorites are in the account panel. */
 @media (max-width:699px){.hfav{display:none !important}}
-/* Thin product hearts (like LV): black on product shots, white on lifestyle photos. */
+/* Thin black product hearts (like LV). */
 /* No blue browser ring when a button is tapped or clicked; keyboard users still get a black outline. */
 button{-webkit-tap-highlight-color:transparent}
 button:focus:not(:focus-visible){outline:none}
