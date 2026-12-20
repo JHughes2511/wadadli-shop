@@ -1,0 +1,33 @@
+# Notes for Claude Code
+
+Wadadli.shop: the clothing store for Wadadli Studio New York (a sub-label of Wadadli, the Antiguan restaurant at 419 Putnam Ave, Brooklyn). The owner is Jaire. Read README.md for setup and how payments work.
+
+## Ground rules
+- **$0 a month.** No Shopify or paid services. Stack: Cloudflare Pages + Pages Functions + D1, Email Routing/Worker, optional Resend, Shippo, R2.
+- **Payment is Zelle only**, auto-matched from forwarded Chase alert emails by order code (`WAD-1001`) in the memo plus exact amount. No card processing.
+- **The repo is public.** Never commit secrets, `.dev.vars`, customer data, or the licensed Cochin font (the prototype uses EB Garamond until Jaire adds Cochin; plan is a self-hosted licensed file kept out of git, e.g. uploaded to R2).
+- Jaire reviews before anything goes out: don't send emails or post anything on their behalf without asking.
+- Go one step at a time and explain changes in plain language; Jaire is not a developer.
+
+## Design
+- Kith.com mobile layout (header transparent over the hero with white logo; menu left; account + bag right; logo centered and never crowded).
+- Original design prototype: Claude artifact "Wadadli.shop — Kith-style redesign" (public). `public/index.html` + `public/js/app.js` were ported from it; keep them in sync with what Jaire approved there.
+- Template syntax in `index.html`: `{{holes}}`, `<sc-if value>`, `<sc-for list as>`, `onClick="{{ fn }}"`. Every value comes from `App.renderVals()` in `public/js/app.js`. The runtime is `public/js/dc.js` (Preact). Inputs with `onChange` fire on every keystroke for text-like inputs (including `type="{{…}}"`).
+- Routes are hash-based (`#/shop/tees`, `#/product/mango`, `#/order/WAD-1001/<token>`, `#/checkout`, `#/diary`, `#/community`); browser back / swipe-back must return to the previous page.
+- Product shots: `fit: contain, blend: multiply` (white background). Lifestyle photos: `fit: cover` with a `pos` focus point.
+
+## Code map
+- `functions/api/[[path]].js` — all API routes (storefront, auth codes, orders, Zelle ingest, admin).
+- `lib/pricing.js` — server-side totals (the client `quote()` is only a preview). Points: `w_per_dollar` points = $1 off, whole dollars only.
+- `lib/zelle.js` — Chase alert parser + matching rules. `email-worker/worker.js` only trusts DKIM-signed mail from `ALLOWED_DOMAINS` (chase.com).
+- `lib/store.js` — DB helpers, settings defaults (`ship_from`/`parcel` are private, never sent to the storefront), order expiry, markPaid (credits points once).
+- `public/admin/` — vanilla JS admin portal.
+- Tests: `npm test` (uses Node's built-in SQLite as a D1 stand-in). Run them after every backend change.
+
+## Open items (as of Dec 20, 2026)
+- Domain: launch on `wadadli-shop.pages.dev` first, or switch wadadli.shop from GoDaddy now? (Jaire to decide.)
+- Jaire to confirm: Zelle email/phone, flat shipping price (placeholder $8), free-shipping threshold, sales tax (placeholder 0%, check with accountant), whether to offer pickup.
+- Jaire creates the Cloudflare setup and Shippo account themselves; secrets are entered in the Cloudflare dashboard.
+- Denim product uses `public/img/photos/denim.jpg` (the file uploaded as "Denim.JPG", bridge photo). Confirm with Jaire.
+- Cochin font for the final site.
+- Wadadli Points sign-in needs email sending (Resend) before it works.

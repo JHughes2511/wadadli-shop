@@ -1,0 +1,21 @@
+# Cloudflare Pages project for Wadadli.shop.
+# The site is served from public/, and functions/ is the /api backend.
+name = "wadadli-shop"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-01"
+
+# Database. After `npx wrangler d1 create wadadli-shop`, paste the database_id it prints here.
+[[d1_databases]]
+binding = "DB"
+database_name = "wadadli-shop"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Optional: photo uploads from the admin portal (Cloudflare R2, free up to 10 GB).
+# Uncomment after `npx wrangler r2 bucket create wadadli-images`.
+# [[r2_buckets]]
+# binding = "IMAGES"
+# bucket_name = "wadadli-images"
+
+[vars]
+# "true" emails customers when an order is placed, paid, shipped or ready for pickup (needs RESEND_API_KEY).
+SEND_ORDER_EMAILS = "false"

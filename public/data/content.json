@@ -1,0 +1,38 @@
+{
+ "diary": [],
+ "community": [
+  {
+   "src": "/img/photos/community-denim-jacket.jpg",
+   "alt": "Community member in a denim jacket"
+  },
+  {
+   "src": "/img/photos/hat-3.jpg",
+   "alt": "Community member in the Wood Script Trucker Hat"
+  },
+  {
+   "src": "/img/photos/community-teal-selfie.jpg",
+   "alt": "Community member in the teal Wadadli Brooklyn hoodie"
+  },
+  {
+   "src": "/img/photos/community-mattox.jpg",
+   "alt": "Community member in the Julie Mango tee"
+  },
+  {
+   "src": "/img/photos/community-green-hat.jpg",
+   "alt": "Community member in the Julie Mango tee and a green hat"
+  },
+  {
+   "src": "/img/photos/community-mall.jpg",
+   "alt": "Community member in a brown hoodie"
+  }
+ ],
+ "handles": [
+  "tunjiige",
+  "fitztheworldcitizen",
+  "princedenaples",
+  "faizahhughes",
+  "eontyrellhuntley",
+  "trayhaggerty",
+  "caffriecity"
+ ]
+}

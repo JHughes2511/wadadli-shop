@@ -1,0 +1,789 @@
+{
+ "products": [
+  {
+   "key": "sky",
+   "name": "Wood Script T-Shirt, Sky Blue",
+   "price_cents": 5000,
+   "status": "active",
+   "cat": "tees",
+   "fit": "reg",
+   "swap": true,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "A classic 'Wadadli Brooklyn' shirt captures the essence of Caribbean culture, crafted from lightweight 7.9oz organic cotton with a smooth finish. Named after Antigua before colonization, Wadadli Brooklyn embodies the journey of immigrants who bring their roots with them. This shirt reflects the spirit of food and community, infused with nuff love. Made from high-quality materials, it's a meaningful addition to your wardrobe and a lovely gift for someone special, allowing them to wear the pride of Caribbean culture."
+   ],
+   "details": [
+    "Regular fit",
+    "Made in Portugal",
+    "Fabric: 100% organic cotton",
+    "Color: Sky Blue",
+    "7.9oz | Heavyweight jersey | Unisex | Pre-shrunk"
+   ],
+   "imgs": [
+    {
+     "src": "/img/products/sky-front.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/products/sky-back.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    }
+   ],
+   "weight_oz": 10,
+   "sort": 0
+  },
+  {
+   "key": "bush",
+   "name": "Bush Tea T-Shirt",
+   "price_cents": 5500,
+   "status": "active",
+   "cat": "tees",
+   "fit": "reg",
+   "swap": true,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "A bold 'Bush Tea' print captures the essence of effortless style, crafted from lightweight organic cotton with a smooth finish. This shirt is perfect for anyone who appreciates unique, sustainable fashion. Our commitment to quality shines through in this 7.9oz cotton jersey, paying homage to the soothing qualities of bush tea, which is celebrated in many traditional recipes. This T-shirt is a must-have for those who admire the artistry of herbal infusions."
+   ],
+   "details": [
+    "Regular fit",
+    "Made in Portugal",
+    "Fabric: 100% organic cotton",
+    "7.9oz | Heavyweight jersey | Unisex | Pre-shrunk",
+    "Model 1 is 5ft 8\" and wearing a size M",
+    "Model 2 is 6ft 2\" and wearing a size L"
+   ],
+   "imgs": [
+    {
+     "src": "/img/products/bush-front.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/products/bush-back.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/photos/bush-1.jpg",
+     "fit": "cover",
+     "pos": "50% 8%",
+     "blend": "normal"
+    }
+   ],
+   "weight_oz": 10,
+   "sort": 1
+  },
+  {
+   "key": "orange",
+   "name": "Wood Script T-Shirt, Orange",
+   "price_cents": 5000,
+   "status": "active",
+   "cat": "tees",
+   "fit": "reg",
+   "swap": true,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "A classic 'Wadadli Brooklyn' shirt captures the essence of Caribbean culture, crafted from lightweight 7.9oz organic cotton with a smooth finish. Named after Antigua before colonization, Wadadli Brooklyn embodies the journey of immigrants who bring their roots with them. This shirt reflects the spirit of food and community, infused with nuff love. Made from high-quality materials, it's a meaningful addition to your wardrobe and a lovely gift for someone special, allowing them to wear the pride of Caribbean culture."
+   ],
+   "details": [
+    "Regular fit",
+    "Made in Portugal",
+    "Fabric: 100% organic cotton",
+    "Color: Orange",
+    "7.9oz | Heavyweight jersey | Unisex | Pre-shrunk"
+   ],
+   "imgs": [
+    {
+     "src": "/img/products/orange-front.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/products/orange-back.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    }
+   ],
+   "weight_oz": 10,
+   "sort": 2
+  },
+  {
+   "key": "coffee",
+   "name": "Coffee Arabica T-Shirt",
+   "price_cents": 5500,
+   "status": "active",
+   "cat": "tees",
+   "fit": "reg",
+   "swap": true,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "A bold 'Coffee' print captures the essence of effortless style, crafted from lightweight organic cotton with a smooth finish. This shirt is perfect for anyone who appreciates unique, sustainable fashion. Our commitment to quality shines through in this 7.9oz cotton jersey, paying homage to the rich and aromatic world of coffee, making it a great gift for coffee lovers. This T-shirt is a must-have for those who admire the artistry of their favorite brew."
+   ],
+   "details": [
+    "Regular fit",
+    "Made in Portugal",
+    "Fabric: 100% organic cotton",
+    "Color: Burgundy",
+    "7.9oz | Heavyweight jersey | Unisex | Pre-shrunk",
+    "Model is 5ft 7\" and wearing size S"
+   ],
+   "imgs": [
+    {
+     "src": "/img/products/coffee-front.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/products/coffee-back.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/photos/coffee-1.jpg",
+     "fit": "cover",
+     "pos": "50% 45%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/coffee-2.jpg",
+     "fit": "cover",
+     "pos": "50% 45%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/coffee-3.jpg",
+     "fit": "cover",
+     "pos": "62% 50%",
+     "blend": "normal"
+    }
+   ],
+   "weight_oz": 10,
+   "sort": 3
+  },
+  {
+   "key": "mango",
+   "name": "Julie Mango T-Shirt",
+   "price_cents": 6000,
+   "status": "active",
+   "cat": "tees",
+   "fit": "over",
+   "swap": true,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "A bold 'Julie Mango' print captures the essence of effortless style, crafted from heavyweight organic cotton and washed for a vintage effect. It is a shirt for anyone who appreciates unique, sustainable fashion. Our commitment to quality shines through in this 10.4oz cotton jersey to pay homage to mango lovers, making this T-shirt a must-have for those who admire the artistry of fruit art."
+   ],
+   "details": [
+    "Oversized and boxy fit",
+    "Dropped shoulders",
+    "Made in Portugal",
+    "Fabric: 100% organic cotton | Rib 1x1 with 5% Lycra",
+    "Color: Cream",
+    "10.4oz | Heavyweight jersey | Unisex | Pre-shrunk 0–3%",
+    "Model is 6ft 1\" and wearing size M"
+   ],
+   "imgs": [
+    {
+     "src": "/img/products/mango-front.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/products/mango-back.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/photos/mango-1.jpg",
+     "fit": "cover",
+     "pos": "50% 8%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/mango-2.jpg",
+     "fit": "cover",
+     "pos": "50% 8%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/mango-3.jpg",
+     "fit": "cover",
+     "pos": "50% 8%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/mango-4.jpg",
+     "fit": "cover",
+     "pos": "50% 8%",
+     "blend": "normal"
+    }
+   ],
+   "weight_oz": 10,
+   "sort": 4
+  },
+  {
+   "key": "ginger",
+   "name": "Ginger T-Shirt",
+   "price_cents": 6000,
+   "status": "active",
+   "cat": "tees",
+   "fit": "over",
+   "swap": true,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "A bold 'Ginger' print captures the essence of effortless style, crafted from heavyweight organic cotton and washed for a vintage effect. This shirt is perfect for anyone who appreciates unique, sustainable fashion. Our commitment to quality shines through in this 10.4oz cotton jersey, paying homage to the versatility of ginger, known for its numerous health benefits, including anti-inflammatory properties and digestive support. This T-shirt is a must-have for those who admire the artistry of culinary ingredients and makes for a great souvenir to remember your culinary adventures."
+   ],
+   "details": [
+    "Oversized and boxy fit",
+    "Dropped shoulders",
+    "Made in Portugal",
+    "Fabric: 100% organic cotton | Rib 1x1 with 5% Lycra",
+    "Color: Stone Washed Grey",
+    "10.4oz | Heavyweight jersey | Unisex | Pre-shrunk 0–3%",
+    "Model is 6ft 1\" and wearing size M"
+   ],
+   "imgs": [
+    {
+     "src": "/img/products/ginger-front.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/products/ginger-back.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/photos/ginger-2.jpg",
+     "fit": "cover",
+     "pos": "50% 45%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/ginger-3.jpg",
+     "fit": "cover",
+     "pos": "50% 45%",
+     "blend": "normal"
+    }
+   ],
+   "weight_oz": 10,
+   "sort": 5
+  },
+  {
+   "key": "anniv",
+   "name": "Wadadli Anniversary Tee",
+   "price_cents": 0,
+   "status": "coming_soon",
+   "cat": "tees",
+   "fit": "",
+   "swap": true,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "Coming soon."
+   ],
+   "details": [],
+   "imgs": [
+    {
+     "src": "/img/products/anniv-front.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/products/anniv-back.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    }
+   ],
+   "weight_oz": 10,
+   "sort": 6
+  },
+  {
+   "key": "pine",
+   "name": "Pineapple T-Shirt",
+   "price_cents": 6000,
+   "status": "active",
+   "cat": "tees",
+   "fit": "over",
+   "swap": true,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "A bold 'Pineapple' print captures the essence of effortless style, crafted from heavyweight organic cotton and washed for a vintage effect. It is a shirt for anyone who appreciates unique, sustainable fashion. Our commitment to quality shines through in this 10.4oz cotton jersey to pay homage to pineapple lovers, making this T-shirt a must-have for those who admire the artistry of fruit art."
+   ],
+   "details": [
+    "Oversized and boxy fit",
+    "Dropped shoulders",
+    "Made in Portugal",
+    "Fabric: 100% organic cotton | Rib 1x1 with 5% Lycra",
+    "Color: Vintage Black",
+    "10.4oz | 240 GSM | Heavyweight jersey | Unisex | Pre-shrunk 0–3%",
+    "Care: wash inside out in cold water (below 20°C), hang dry, or dry clean"
+   ],
+   "imgs": [
+    {
+     "src": "/img/products/pine-front.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/products/pine-back.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/photos/pine-1.jpg",
+     "fit": "cover",
+     "pos": "28% 40%",
+     "blend": "normal"
+    }
+   ],
+   "weight_oz": 10,
+   "sort": 7
+  },
+  {
+   "key": "nuff",
+   "name": "Wadadli 'Nuff Love' T-Shirt",
+   "price_cents": 6000,
+   "status": "sold_out",
+   "cat": "tees",
+   "fit": "over",
+   "swap": true,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "Island pride with the Wadadli 'Nuff Love' T-shirt. This classic white tee features a subtle 'W A.M.' logo to signify waking up early and getting breakfast after a late night. The back boasts a vibrant, illustrated map of the island, adorned with iconic landmarks and the phrase 'Nuff Love,' celebrating the spirit and beauty of island life. Crafted for comfort and style, this tee is perfect for anyone who loves to vacation on an island."
+   ],
+   "details": [
+    "Oversized and boxy fit",
+    "Dropped shoulders",
+    "Made in Portugal",
+    "Fabric: 100% organic cotton | Rib 1x1 with 5% Lycra",
+    "Color: White",
+    "10.4oz | 240 GSM | Heavyweight jersey | Unisex | Pre-shrunk",
+    "Care: 0–3% shrinkage. Wash inside out in cold water (below 20°C), hang dry, or dry clean."
+   ],
+   "imgs": [
+    {
+     "src": "/img/products/nuff-front.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/products/nuff-back.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    }
+   ],
+   "weight_oz": 10,
+   "sort": 8
+  },
+  {
+   "key": "peacebaby",
+   "name": "Peace & Love Baby T-Shirt",
+   "price_cents": 0,
+   "status": "coming_soon",
+   "cat": "tees",
+   "fit": "",
+   "swap": false,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "Coming soon."
+   ],
+   "details": [],
+   "imgs": [
+    {
+     "src": "/img/photos/peace-baby.jpg",
+     "fit": "cover",
+     "pos": "50% 55%",
+     "blend": "normal"
+    }
+   ],
+   "weight_oz": 10,
+   "sort": 9
+  },
+  {
+   "key": "teal",
+   "name": "'Wadadli Brooklyn' Hoodie, Teal",
+   "price_cents": 18500,
+   "status": "active",
+   "cat": "hoodies",
+   "fit": "",
+   "swap": false,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "Premium double-layered hoodie with extra padding and a reversible design. Crafted from top-quality, sustainably sourced cotton, giving it a smooth, luxurious feel. \"Wadadli Brooklyn\" in Swarovski crystals."
+   ],
+   "details": [
+    "100% organic cotton",
+    "Double-layered construction | Heavyweight fabric",
+    "Padded and reversible | Double-lined hood | True to size",
+    "Care: wash in cold water (below 20°C), hang dry"
+   ],
+   "imgs": [
+    {
+     "src": "/img/photos/teal-front.jpg",
+     "fit": "cover",
+     "pos": "50% 35%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/teal-back.jpg",
+     "fit": "cover",
+     "pos": "50% 40%",
+     "blend": "normal"
+    }
+   ],
+   "weight_oz": 40,
+   "sort": 10
+  },
+  {
+   "key": "pink",
+   "name": "'Wadadli Brooklyn' Hoodie, Pink",
+   "price_cents": 18500,
+   "status": "active",
+   "cat": "hoodies",
+   "fit": "",
+   "swap": false,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "Premium double-layered hoodie with extra padding and a reversible design. Crafted from top-quality, sustainably sourced cotton, giving it a smooth, luxurious feel. \"Wadadli Brooklyn\" in Swarovski crystals."
+   ],
+   "details": [
+    "100% organic cotton",
+    "Double-layered construction | Heavyweight fabric",
+    "Padded and reversible | Double-lined hood | True to size",
+    "Care: wash in cold water (below 20°C), hang dry"
+   ],
+   "imgs": [
+    {
+     "src": "/img/photos/pink-front.jpg",
+     "fit": "cover",
+     "pos": "50% 35%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/pink-back.jpg",
+     "fit": "cover",
+     "pos": "50% 40%",
+     "blend": "normal"
+    }
+   ],
+   "weight_oz": 40,
+   "sort": 11
+  },
+  {
+   "key": "manifest",
+   "name": "Wadadli x Manifest Running Club Hoodie",
+   "price_cents": 8000,
+   "status": "sold_out",
+   "cat": "hoodies",
+   "fit": "",
+   "swap": false,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Designed by Wadadli New York Manifest Running Club",
+   "desc": [
+    "Mission: the running club is raising funds to support its runners on their path toward building healthier lifestyles. Proceeds from every hoodie sold go directly toward sponsoring race entries for runners and hosting community-building events.",
+    "Why does this matter? For many new runners, the idea of signing up for their first race can feel overwhelming. The process can be confusing, and the confidence to take that first step is not always there. But imagine if your run club community said, \"We believe in you.\" Imagine if your entry into a 5K, 10K, half marathon, or even a marathon was sponsored. Would you start to believe in yourself too? We think so. That simple act of encouragement has the power to change how a person sees themselves and to lay the foundation for a lifelong, healthy lifestyle.",
+    "By purchasing a hoodie, you are not only getting a thoughtfully designed, wearable piece of art; you are also uplifting a community that is too often overlooked. Each hoodie is a vote of confidence for you, for your fellow runners, and for the power of community."
+   ],
+   "details": [
+    "Made in Portugal",
+    "Subtle oversized fit",
+    "Fabric: 100% organic cotton",
+    "Color: Washed Olive Oil & Vintage White",
+    "Construction: double stitched shoulders and kangaroo pockets",
+    "33oz | 460 GSM | Heavyweight French terry | Unisex | Pre-shrunk"
+   ],
+   "imgs": [
+    {
+     "src": "/img/products/manifest.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    }
+   ],
+   "weight_oz": 40,
+   "sort": 12
+  },
+  {
+   "key": "tote",
+   "name": "Peace & Love Totes",
+   "price_cents": 0,
+   "status": "coming_soon",
+   "cat": "accessories",
+   "fit": "",
+   "swap": false,
+   "sizes": [],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "Limited Edition Peace & Love Totes"
+   ],
+   "details": [],
+   "imgs": [
+    {
+     "src": "/img/photos/tote.jpg",
+     "fit": "cover",
+     "pos": "50% 55%",
+     "blend": "normal"
+    }
+   ],
+   "weight_oz": 10,
+   "sort": 13
+  },
+  {
+   "key": "denim",
+   "name": "Denim",
+   "price_cents": 0,
+   "status": "coming_soon",
+   "cat": "denim",
+   "fit": "",
+   "swap": false,
+   "sizes": [],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "Coming soon."
+   ],
+   "details": [],
+   "imgs": [
+    {
+     "src": "/img/photos/denim.jpg",
+     "fit": "cover",
+     "pos": "50% 50%",
+     "blend": "normal"
+    }
+   ],
+   "weight_oz": 10,
+   "sort": 14
+  },
+  {
+   "key": "brooklynhat",
+   "name": "Wood Script Trucker Hat",
+   "price_cents": 6000,
+   "status": "sold_out",
+   "cat": "hats",
+   "fit": "",
+   "swap": false,
+   "sizes": [
+    "One size"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "5-panel, 3¾\" structured crown 'Wadadli Brooklyn' embroidery trucker mesh cap."
+   ],
+   "details": [
+    "Fabric: polyester foam front, mesh back",
+    "Rounded bill",
+    "Neon orange snap closure"
+   ],
+   "imgs": [
+    {
+     "src": "/img/products/hat-brooklyn.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/photos/hat-brooklyn-life.jpg",
+     "fit": "cover",
+     "pos": "72% 25%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/hat-1.jpg",
+     "fit": "cover",
+     "pos": "50% 25%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/hat-2.jpg",
+     "fit": "cover",
+     "pos": "50% 25%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/hat-3.jpg",
+     "fit": "cover",
+     "pos": "50% 25%",
+     "blend": "normal"
+    }
+   ],
+   "weight_oz": 8,
+   "sort": 15
+  },
+  {
+   "key": "islandhat",
+   "name": "Island Embroidery Hat",
+   "price_cents": 6000,
+   "status": "sold_out",
+   "cat": "hats",
+   "fit": "",
+   "swap": false,
+   "sizes": [
+    "One size"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Wadadli Studio New York",
+   "desc": [
+    "5-panel low profile, 3\" structured low crown. Wadadli Island embroidery, over 17,000 stitches."
+   ],
+   "details": [
+    "Fabric: stone washed two-tone canvas",
+    "Rounded bill",
+    "Charcoal and sand",
+    "Snap closure"
+   ],
+   "imgs": [
+    {
+     "src": "/img/products/hat-island.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/photos/hat-island-life.jpg",
+     "fit": "cover",
+     "pos": "50% 30%",
+     "blend": "normal"
+    }
+   ],
+   "weight_oz": 8,
+   "sort": 16
+  }
+ ]
+}
