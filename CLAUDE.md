@@ -42,5 +42,6 @@ Remind Jaire of this list when the site is ready to launch.
 - Jaire to confirm: Zelle email/phone, flat shipping price (placeholder $8), free-shipping threshold, sales tax (placeholder 0%, check with accountant), whether to offer pickup.
 - Jaire creates the Cloudflare setup and Shippo account themselves; secrets are entered in the Cloudflare dashboard.
 - Denim product uses `public/img/photos/denim.jpg` (the file uploaded as "Denim.JPG", bridge photo). Confirm with Jaire.
-- Cochin font for the final site.
+- Cochin font: the CSS uses `Cochin` first, so Apple devices show their built-in Cochin; others get EB Garamond. Jaire's Cochin files (macOS system font and a free-font-site download, both © Linotype/Adobe) are NOT licensed for the web: never add them to the repo or serve them. Serving Cochin to everyone needs a bought web license.
+- Prices show in the visitor's currency (lib/currency.js + /api/locale), but payment is Zelle in USD, which needs a US bank account: international buyers can't pay yet.
 - Wadadli Points sign-in needs email sending (Resend) before it works.
