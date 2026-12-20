@@ -120,6 +120,7 @@ export class App extends DCLogic {
     if (v === 'shop') return { view: 'shop', cat: parts[1] || 'all', sel: 0 };
     if (v === 'product') return { view: 'product', cat: 'all', sel: this.keyIndex(parts[1]) };
     if (v === 'order' && parts[1] && parts[2]) return { view: 'order', cat: 'all', sel: 0, code: parts[1], token: parts[2] };
+    if (v === 'diary' && !(this.props.content.diary || []).length) return { view: 'home', cat: 'all', sel: 0 };
     if (['diary', 'community', 'checkout'].includes(v)) return { view: v, cat: 'all', sel: 0 };
     return { view: 'home', cat: 'all', sel: 0 };
   }
@@ -243,6 +244,8 @@ export class App extends DCLogic {
   // ---------- values for the template ----------
   renderVals() {
     const st = this.state; const c = this.cfg();
+    // The Diary is hidden until it has at least one entry.
+    const hasDiary = (this.props.content.diary || []).length > 0;
     const bonus = c.points.signup_bonus; const earn = c.points.earn_per_dollar; const wRate = Math.max(1, c.points.w_per_dollar);
     const inW = st.currency === 'W';
     const rates = {};
@@ -270,7 +273,7 @@ export class App extends DCLogic {
     // header
     const clear = st.view === 'home' && !st.scrolled && !st.menu;
     const hdrStyle = 'position:sticky;top:0;z-index:40;height:64px;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:16px;align-items:center;transition:background .25s,color .25s;' + (clear ? 'background:transparent;color:#fff;border-bottom:1px solid transparent' : 'background:#fff;color:#111;border-bottom:1px solid #e6e6e6');
-    const navDefs = [['New', () => this.go(null), st.view === 'home'], ['Shop', () => this.shop('all'), st.view === 'shop'], ['Diary', () => this.page('diary'), st.view === 'diary'], ['Community', () => this.page('community'), st.view === 'community'], ['Visit', () => this.go('visit'), false]];
+    const navDefs = [['New', () => this.go(null), st.view === 'home'], ['Shop', () => this.shop('all'), st.view === 'shop'], ...(hasDiary ? [['Diary', () => this.page('diary'), st.view === 'diary']] : []), ['Community', () => this.page('community'), st.view === 'community'], ['Visit', () => this.go('visit'), false]];
 
     // home
     const slides = [
@@ -416,7 +419,7 @@ export class App extends DCLogic {
       { k: 'join', title: 'Join our list', isJoin: true, links: [] },
       { k: 'shop', title: 'Shop', links: catKeys.map((ck) => ({ label: catNames[ck], go: () => this.shop(ck) })) },
       { k: 'help', title: 'Help', links: [{ label: 'Size guide', go: () => this.go('size') }, { label: 'Shipping & returns', go: () => { this.openKey('sky'); this.setState({ ptab: 'ship' }); } }, { label: 'Visit the studio', go: () => this.go('visit') }, { label: 'Wadadli Points', go: openAcct }] },
-      { k: 'wad', title: 'Wadadli', links: [{ label: 'Diary', go: () => this.page('diary') }, { label: 'Community', go: () => this.page('community') }, { label: 'Our story', go: () => this.go('about') }] },
+      { k: 'wad', title: 'Wadadli', links: [...(hasDiary ? [{ label: 'Diary', go: () => this.page('diary') }] : []), { label: 'Community', go: () => this.page('community') }, { label: 'Our story', go: () => this.go('about') }] },
       { k: 'follow', title: 'Follow us', links: [{ label: 'Instagram', go: () => window.open(ig, '_blank', 'noopener') }] }
     ].map((f) => { const open = !!st.foot[f.k]; return { title: f.title, isJoin: !!f.isJoin, links: f.links, open, rot: open ? 'rotate(90deg)' : 'none', toggle: () => this.setState({ foot: Object.assign({}, st.foot, { [f.k]: !open }) }) }; });
 
@@ -474,7 +477,7 @@ export class App extends DCLogic {
       mTabs: mTabDefs.map((t) => ({ label: t[1], on: st.mTab === t[0] ? 'true' : 'false', style: tab(st.mTab === t[0]), pick: () => this.setState({ mTab: t[0] }) })),
       mRows, mTiles,
       mSubRows: catKeys.map((ck) => ({ label: ck === 'all' ? 'All products' : 'Shop ' + catNames[ck], go: () => this.shop(ck) })),
-      mLinks: [{ label: 'Diary', go: () => this.page('diary') }, { label: 'Community', go: () => this.page('community') }, { label: 'Wadadli Points', go: openAcct }, { label: 'Visit the studio', go: () => this.go('visit') }, { label: 'Size guide', go: () => this.go('size') }],
+      mLinks: [...(hasDiary ? [{ label: 'Diary', go: () => this.page('diary') }] : []), { label: 'Community', go: () => this.page('community') }, { label: 'Wadadli Points', go: openAcct }, { label: 'Visit the studio', go: () => this.go('visit') }, { label: 'Size guide', go: () => this.go('size') }],
       currency: st.currency, onCurrency: (e) => { store.set('curPicked', true); this.setState({ currency: e.target.value }); },
       hasCurNote: !inW && st.currency !== 'USD', curNote: 'Prices in ' + st.currency + ' are estimates. You pay in US dollars at checkout.',
       ...studioHours(c.hours),
