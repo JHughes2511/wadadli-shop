@@ -22,6 +22,8 @@ Wadadli.shop: the clothing store for Wadadli Studio New York (a sub-label of Wad
 - `lib/zelle.js` — Chase alert parser + matching rules. `email-worker/worker.js` only trusts DKIM-signed mail from `ALLOWED_DOMAINS` (chase.com).
 - `lib/store.js` — DB helpers, settings defaults (`ship_from`/`parcel` are private, never sent to the storefront), order expiry, markPaid (credits points once).
 - `public/admin/` — vanilla JS admin portal.
+- Favorites (hearts) are saved in the visitor's browser (`wad:favs` in localStorage), shown at `/favorites`; not tied to accounts yet.
+- Desktop hero and hoodie panel show two portrait photos side by side (`.dual1`/`.dual2` in site.css); phones show one.
 - Tests: `npm test` (uses Node's built-in SQLite as a D1 stand-in). Run them after every backend change.
 
 ## Setup progress (Dec 20, 2026)

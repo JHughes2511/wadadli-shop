@@ -58,7 +58,7 @@ export class App extends DCLogic {
     super(props);
     const t = new Date();
     this.state = { view: 'home', cat: 'all', sort: 'featured', hideSold: false, sel: 0, img: 0, size: '', msg: false, ptab: 'desc', ctlSize: '',
-      bag: store.get('bag', []), bagOpen: false, searchOpen: false, q: '', notified: {}, joined: store.get('joined', false), joinMsg: "You're on the list.",
+      bag: store.get('bag', []), favs: store.get('favs', []), bagOpen: false, searchOpen: false, q: '', notified: {}, joined: store.get('joined', false), joinMsg: "You're on the list.",
       menu: false, mTab: 'new', mSub: false, filter: false, fSort: 'featured', fCat: 'all', fHide: false, descOpen: false,
       slide: 0, scrolled: false, foot: {}, currency: store.get('currency', 'USD'), rates: null,
       acct: false, acctTab: 'points', signedIn: false, email: '', acctEmail: '', acctCode: '', codeSent: false, acctBusy: false, acctMsgText: '',
@@ -91,6 +91,7 @@ export class App extends DCLogic {
   componentDidUpdate(prevProps, prev) {
     const st = this.state;
     if (prev.bag !== st.bag) store.set('bag', st.bag);
+    if (prev.favs !== st.favs) store.set('favs', st.favs);
     if (prev.currency !== st.currency) store.set('currency', st.currency);
     if (prev.co !== st.co) store.set('co', st.co);
   }
@@ -117,13 +118,13 @@ export class App extends DCLogic {
   parseHash() {
     // Old links used #/shop/tees etc.; read those too (the address is tidied on load).
     const h = (window.location.hash || '').replace(/^#\/?/, '');
-    const path = /^(shop|product|order|diary|community|checkout)(\/|$)/.test(h) ? h : window.location.pathname.replace(/^\/+/, '');
+    const path = /^(shop|product|order|diary|community|checkout|favorites)(\/|$)/.test(h) ? h : window.location.pathname.replace(/^\/+/, '');
     const parts = path.split('/').filter(Boolean).map(decodeURIComponent);
     const v = parts[0] || 'home';
     if (v === 'shop') return { view: 'shop', cat: parts[1] || 'all', sel: 0 };
     if (v === 'product') return { view: 'product', cat: 'all', sel: this.keyIndex(parts[1]) };
     if (v === 'order' && parts[1] && parts[2]) return { view: 'order', cat: 'all', sel: 0, code: parts[1], token: parts[2] };
-    if (['diary', 'community', 'checkout'].includes(v)) return { view: v, cat: 'all', sel: 0 };
+    if (['diary', 'community', 'checkout', 'favorites'].includes(v)) return { view: v, cat: 'all', sel: 0 };
     return { view: 'home', cat: 'all', sel: 0 };
   }
   push(n) {
@@ -142,6 +143,8 @@ export class App extends DCLogic {
   page(v) { this.push({ view: v, cat: this.state.cat, sel: this.state.sel }); this.setState(Object.assign(this.closeAll(), { view: v, coErrorMsg: '' })); this.scroll(null); }
   open(i) { this.push({ view: 'product', cat: this.state.cat, sel: i }); const p = this.catalog()[i]; this.setState(Object.assign(this.closeAll(), { view: 'product', sel: i, img: 0, ptab: 'desc', ctlSize: '', size: p.sizes.length === 1 ? p.sizes[0] : '', msg: false })); this.scroll(null); }
   openKey(k) { this.open(this.keyIndex(k)); }
+  // Favorites are kept in this browser (no sign-in needed).
+  toggleFav(key) { const f = this.state.favs; this.setState({ favs: f.includes(key) ? f.filter((k) => k !== key) : [key].concat(f) }); }
   add(p, size) {
     const key = p.key + '|' + size; const bag = this.state.bag.slice(); const at = bag.findIndex((b) => b.key === key);
     if (at >= 0) bag[at] = Object.assign({}, bag[at], { qty: Math.min(10, bag[at].qty + 1) }); else bag.push({ key, product: p.key, size, qty: 1 });
@@ -260,7 +263,8 @@ export class App extends DCLogic {
     const card = (p) => {
       const i = list.indexOf(p); const a = p.imgs[0]; const b = p.imgs[1] || a;
       const sizes = p.sizes.filter((s) => !(p.sold_sizes || []).includes(s));
-      return { isCard: true, isPromo: false, name: p.name, price: priceOf(p), swap: p.swap, fcls: p.swap ? 'pf' : '', tag: isSold(p) || isSoon(p), tagLabel: isSold(p) ? 'Sold out' : 'Coming soon',
+      const favOn = st.favs.includes(p.key);
+      return { isCard: true, isPromo: false, favOn: favOn ? 'true' : 'false', favFill: favOn ? 'currentColor' : 'none', fav: () => this.toggleFav(p.key), name: p.name, price: priceOf(p), swap: p.swap, fcls: p.swap ? 'pf' : '', tag: isSold(p) || isSoon(p), tagLabel: isSold(p) ? 'Sold out' : 'Coming soon',
         front: a.src, frontFit: a.fit, frontPos: a.pos, frontBlend: a.blend, back: b.src, backFit: b.fit, backPos: b.pos, backBlend: b.blend,
         canQuick: p.status === 'active' && sizes.length > 0,
         quick: sizes.map((s) => ({ label: s === 'One size' ? 'Add' : s, add: () => this.add(p, s) })),
@@ -277,9 +281,9 @@ export class App extends DCLogic {
 
     // home
     const slides = [
-      { img: '/img/photos/hero-mango.jpg', alt: 'Model in the Julie Mango tee outside the Wadadli storefront', pos: '50% 30%', title: 'Collection I', line: 'Made with 100% organic cotton in Portugal.', aLabel: 'Shop now', a: () => this.shop('all'), bLabel: 'A closer look', b: () => this.go('look') },
-      { img: '/img/photos/hero-kick.jpg', alt: 'Teal Wadadli Brooklyn hoodie on a Bed-Stuy sidewalk', pos: '50% 35%', title: "'Wadadli Brooklyn' Hoodie", line: '"Wadadli Brooklyn" in Swarovski crystals.', aLabel: 'Shop now', a: () => this.shop('hoodies'), bLabel: 'A closer look', b: () => this.openKey('teal') },
-      { img: '/img/photos/ginger-2.jpg', alt: 'Model in the Ginger tee on a Bed-Stuy brownstone stoop', pos: '50% 50%', title: 'Wadadli Studio New York', line: '419 Putnam Avenue, Brooklyn.', aLabel: 'Shop all', a: () => this.shop('all'), bLabel: 'Visit us', b: () => this.go('visit') }
+      { img: '/img/photos/hero-mango.jpg', alt: 'Model in the Julie Mango tee outside the Wadadli storefront', pos: '50% 30%', img2: '/img/photos/mango-1.jpg', pos2: '50% 30%', title: 'Collection I', line: 'Made with 100% organic cotton in Portugal.', aLabel: 'Shop now', a: () => this.shop('all'), bLabel: 'A closer look', b: () => this.go('look') },
+      { img: '/img/photos/hero-kick.jpg', alt: 'Teal Wadadli Brooklyn hoodie on a Bed-Stuy sidewalk', pos: '50% 35%', img2: '/img/photos/teal-front.jpg', pos2: '50% 30%', title: "'Wadadli Brooklyn' Hoodie", line: '"Wadadli Brooklyn" in Swarovski crystals.', aLabel: 'Shop now', a: () => this.shop('hoodies'), bLabel: 'A closer look', b: () => this.openKey('teal') },
+      { img: '/img/photos/ginger-2.jpg', alt: 'Model in the Ginger tee on a Bed-Stuy brownstone stoop', pos: '50% 50%', img2: '/img/photos/coffee-2.jpg', pos2: '50% 50%', title: 'Wadadli Studio New York', line: '419 Putnam Avenue, Brooklyn.', aLabel: 'Shop all', a: () => this.shop('all'), bLabel: 'Visit us', b: () => this.go('visit') }
     ];
     const si = st.slide % slides.length;
     const looks = [['bush-1', 'bush', 'Model in the Bush Tea tee'], ['coffee-1', 'coffee', 'Model in the Coffee Arabica tee'], ['mango-skate', 'mango', 'Model in the Julie Mango tee with a skateboard'], ['ginger-2', 'ginger', 'Model in the Ginger tee on a stoop'], ['teal-front', 'teal', 'Model in the teal hoodie'], ['mango-1', 'mango', 'Model in the Julie Mango tee'], ['pink-front', 'pink', 'Model in the pink hoodie'], ['pine-1', 'pine', 'Model in the Pineapple tee']]
@@ -288,15 +292,16 @@ export class App extends DCLogic {
 
     // shop
     const curCat = st.cat;
-    let items = list.filter((p) => curCat === 'all' || p.cat === curCat);
-    if (st.hideSold) items = items.filter((p) => p.status === 'active');
+    const isFavs = st.view === 'favorites';
+    let items = isFavs ? st.favs.map((k) => list.find((p) => p.key === k)).filter(Boolean) : list.filter((p) => curCat === 'all' || p.cat === curCat);
+    if (st.hideSold && !isFavs) items = items.filter((p) => p.status === 'active');
     const val = (p) => (isSoon(p) ? Infinity : p.price_cents);
-    if (st.sort === 'low') items = items.slice().sort((a, b) => val(a) - val(b));
-    if (st.sort === 'high') items = items.slice().sort((a, b) => (val(b) === Infinity ? -1 : val(b)) - (val(a) === Infinity ? -1 : val(a)));
-    if (st.sort === 'az') items = items.slice().sort((a, b) => a.name.localeCompare(b.name));
-    if (st.sort === 'za') items = items.slice().sort((a, b) => b.name.localeCompare(a.name));
+    if (!isFavs && st.sort === 'low') items = items.slice().sort((a, b) => val(a) - val(b));
+    if (!isFavs && st.sort === 'high') items = items.slice().sort((a, b) => (val(b) === Infinity ? -1 : val(b)) - (val(a) === Infinity ? -1 : val(a)));
+    if (!isFavs && st.sort === 'az') items = items.slice().sort((a, b) => a.name.localeCompare(b.name));
+    if (!isFavs && st.sort === 'za') items = items.slice().sort((a, b) => b.name.localeCompare(a.name));
     const entries = items.map(card);
-    if (curCat === 'all' && st.sort === 'featured' && entries.length > 6) {
+    if (!isFavs && curCat === 'all' && st.sort === 'featured' && entries.length > 6) {
       entries.splice(4, 0, { isCard: false, isPromo: true, img: '/img/photos/mango-1.jpg', title: 'Collection I', sub: 'Shop the look', go: () => this.go('look') });
       if (entries.length > 11) entries.splice(11, 0, { isCard: false, isPromo: true, img: '/img/photos/hero-kick.jpg', title: "'Wadadli Brooklyn' Hoodie", sub: 'Shop now', go: () => this.shop('hoodies') });
     }
@@ -327,9 +332,10 @@ export class App extends DCLogic {
     const earnFor = (cents) => Math.floor(cents / 100 * earn);
     const cur = {
       name: p.name, price: priceOf(p), eyebrow: (p.eyebrow || 'Wadadli Studio New York') + ' · ' + catNames[p.cat], catLabel: catNames[p.cat], goCat: () => this.shop(p.cat),
+      favOn: st.favs.includes(p.key) ? 'true' : 'false', favFill: st.favs.includes(p.key) ? 'currentColor' : 'none', fav: () => this.toggleFav(p.key),
       soldOut: disabled, tagLabel: isSold(p) ? 'Sold out' : 'Coming soon',
       main: Object.assign({ alt: p.name + ', image ' + (idx + 1) + ' of ' + p.imgs.length }, p.imgs[idx]), thumb: p.imgs[0], multi: p.imgs.length > 1,
-      boxStyle: p.key.startsWith('poster-') ? 'position:relative;aspect-ratio:2/3;background:#f1f1f1;overflow:hidden;width:100%;max-width:calc((100vh - 250px) * 2 / 3);margin:0 auto' : 'position:relative;aspect-ratio:4/5;background:#f1f1f1;overflow:hidden',
+      boxStyle: p.key.startsWith('poster-') ? 'position:relative;aspect-ratio:4/5;background:#f1f1f1;overflow:hidden;width:100%;max-width:calc((100vh - 200px) * 4 / 5);margin:0 auto' : 'position:relative;aspect-ratio:4/5;background:#f1f1f1;overflow:hidden',
       bar: 'position:absolute;top:0;height:2px;background:#111;left:' + (idx / p.imgs.length * 100) + '%;width:' + (100 / p.imgs.length) + '%;transition:left .3s',
       prev: () => go(-1), next: () => go(1),
       ts: (e) => { this._tx = e.touches[0].clientX; },
@@ -429,12 +435,15 @@ export class App extends DCLogic {
       annText: 'Collection I now available · Join Wadadli Points for ' + bonus + ' W', annShort: 'Join Wadadli Points · Get ' + bonus + ' W',
       hdrStyle, bagFilter: clear ? 'none' : 'invert(1)', hdrClear: clear, hdrSolid: !clear, badgeBg: clear ? '#fff' : '#111', badgeFg: clear ? '#111' : '#fff',
       nav: navDefs.map((n) => ({ label: n[0], go: n[1], current: n[2] ? 'page' : 'false', style: 'color:inherit;border-bottom:1px solid ' + (n[2] ? 'currentColor' : 'transparent') })),
-      isHome: st.view === 'home', isShop: st.view === 'shop', isProduct: st.view === 'product', isDiary: st.view === 'diary', isCommunity: st.view === 'community', isCheckout: st.view === 'checkout', isOrder: st.view === 'order',
+      isHome: st.view === 'home', isShop: st.view === 'shop' || st.view === 'favorites', isProduct: st.view === 'product', isDiary: st.view === 'diary', isCommunity: st.view === 'community', isCheckout: st.view === 'checkout', isOrder: st.view === 'order',
       slide: slides[si], slidePrev: () => this.setState({ slide: (si + slides.length - 1) % slides.length }), slideNext: () => this.setState({ slide: (si + 1) % slides.length }),
       dots: slides.map((x, i) => ({ n: i + 1, on: i === si ? 'true' : 'false', go: () => this.setState({ slide: i }), style: 'width:28px;height:2px;border:0;padding:0;cursor:pointer;background:' + (i === si ? '#fff' : 'rgba(255,255,255,.45)') })),
       railNew: list.filter((x) => x.cat === 'tees').slice(0, 8).map(card), railHood: list.filter((x) => x.cat === 'hoodies' || x.cat === 'hats').map(card), railTees: list.filter((x) => x.cat === 'tees' && x.status === 'active').slice().reverse().map(card),
       looks, bonus, earn, wRate, pointsCta: st.signedIn ? 'View my points' : 'Join now',
-      shopTitle: catNames[curCat] || 'All products', shopEntries: entries, shopEmpty: items.length === 0, shopCount: items.length + (items.length === 1 ? ' product' : ' products'),
+      shopTitle: isFavs ? 'Favorites' : (catNames[curCat] || 'All products'), shopEntries: entries, shopEmpty: items.length === 0,
+      shopTools: !isFavs, noShopTools: isFavs, shopAll: () => this.shop('all'),
+      shopEmptyText: isFavs ? 'Nothing saved yet. Tap the heart on any item to keep it here.' : 'Nothing here right now.',
+      openFavs: () => this.page('favorites'), favCount: st.favs.filter((k) => list.some((p) => p.key === k)).length, favHdrFill: st.favs.length ? 'currentColor' : 'none', shopCount: items.length + (items.length === 1 ? ' product' : ' products'),
       cats: catKeys.map((ck) => ({ label: ck === 'all' ? 'All' : catNames[ck], on: curCat === ck ? 'true' : 'false', style: tab(curCat === ck), pick: () => { this.push({ view: 'shop', cat: ck, sel: st.sel }); this.setState({ cat: ck, descOpen: false }); } })),
       shopDesc: descs[curCat] || '', descStyle: st.descOpen ? 'line-height:1.6' : 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis', descBtn: st.descOpen ? 'Less' : 'Read more', toggleDesc: () => this.setState({ descOpen: !st.descOpen }),
       filterOpen: st.filter, openFilter: () => this.setState({ filter: true, fSort: st.sort, fCat: st.cat, fHide: st.hideSold }), closeFilter: () => this.setState({ filter: false }),
