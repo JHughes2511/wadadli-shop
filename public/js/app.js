@@ -329,6 +329,7 @@ export class App extends DCLogic {
       name: p.name, price: priceOf(p), eyebrow: (p.eyebrow || 'Wadadli Studio New York') + ' · ' + catNames[p.cat], catLabel: catNames[p.cat], goCat: () => this.shop(p.cat),
       soldOut: disabled, tagLabel: isSold(p) ? 'Sold out' : 'Coming soon',
       main: Object.assign({ alt: p.name + ', image ' + (idx + 1) + ' of ' + p.imgs.length }, p.imgs[idx]), thumb: p.imgs[0], multi: p.imgs.length > 1,
+      boxStyle: p.key.startsWith('poster-') ? 'position:relative;aspect-ratio:2/3;background:#f1f1f1;overflow:hidden;width:100%;max-width:calc((100vh - 250px) * 2 / 3);margin:0 auto' : 'position:relative;aspect-ratio:4/5;background:#f1f1f1;overflow:hidden',
       bar: 'position:absolute;top:0;height:2px;background:#111;left:' + (idx / p.imgs.length * 100) + '%;width:' + (100 / p.imgs.length) + '%;transition:left .3s',
       prev: () => go(-1), next: () => go(1),
       ts: (e) => { this._tx = e.touches[0].clientX; },
