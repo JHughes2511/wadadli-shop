@@ -26,7 +26,9 @@ Wadadli.shop: the clothing store for Wadadli Studio New York (a sub-label of Wad
 
 ## Setup progress (Dec 20, 2026)
 - Done: D1 database `wadadli-shop` created and loaded; Pages project live at https://wadadli-shop.pages.dev with the `DB` binding; secrets ADMIN_PASSWORD, SESSION_SECRET, ZELLE_INGEST_SECRET added.
-- Deferred until the site is fully ready: README step 3 (shop settings), steps 4–8 (Zelle forwarding, Resend, Shippo, R2, domain).
+- Done Dec 20: wadadli.shop moved to Cloudflare DNS (still registered at GoDaddy); wadadli.shop and www.wadadli.shop are custom domains on the Pages project. Old GoDaddy site and DNS records removed; only the ENS TXT record kept.
+- Deferred until the site is fully ready: README step 3 (shop settings), steps 4–7 (Zelle forwarding, Resend, Shippo, R2).
+- Square card payments: Jaire wants to wait; possible later option for international buyers.
 
 ## Pre-launch checklist (do when the website is finished, before going public)
 Remind Jaire of this list when the site is ready to launch.
@@ -38,7 +40,6 @@ Remind Jaire of this list when the site is ready to launch.
 - [ ] Check Admin shows Zelle ingest as ready (confirms ZELLE_INGEST_SECRET).
 
 ## Open items (as of Dec 20, 2026)
-- Domain: launch on `wadadli-shop.pages.dev` first, or switch wadadli.shop from GoDaddy now? (Jaire to decide.)
 - Jaire to confirm: Zelle email/phone, flat shipping price (placeholder $8), free-shipping threshold, sales tax (placeholder 0%, check with accountant), whether to offer pickup.
 - Jaire creates the Cloudflare setup and Shippo account themselves; secrets are entered in the Cloudflare dashboard.
 - Denim product uses `public/img/photos/denim.jpg` (the file uploaded as "Denim.JPG", bridge photo). Confirm with Jaire.
