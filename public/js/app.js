@@ -467,6 +467,8 @@ export class App extends DCLogic {
       toggleUsePts: () => this.setState({ usePts: !st.usePts }),
       // order
       ordLoading: st.ordState === 'loading', ordMissing: st.ordState === 'missing', ordReady: st.ordState === 'ready' && !!o, ord: ordVals,
+      // Checkout stays closed until a Zelle email or phone is set in the admin.
+      coOpen: !!c.zelle.handle, coClosed: !c.zelle.handle,
       zelleTo: c.zelle.handle || '[Zelle email or phone]', zelleName: c.zelle.name || 'Wadadli Studio', holdHours: c.hold_hours || 48,
       copyLabel: 'Copy code ' + (o ? o.code : ''), copyCode: () => o && this.copy(o.code, 'Code'), copyZelle: () => this.copy(c.zelle.handle || '', 'Zelle details'),
       // menu

@@ -34,6 +34,14 @@ test('catalog and settings load from the database', async () => {
   assert.equal(ct.body.handles.length, 7);
 });
 
+test('checkout is closed until a Zelle email or phone is set', async () => {
+  const r = await call('POST', '/orders', { items: [{ product: 'sky', size: 'M', qty: 1 }], customer: { email: 'early@example.com', name: 'Early Bird' }, delivery: { method: 'pickup' } });
+  assert.equal(r.status, 403);
+  assert.match(r.body.error, /opens soon/);
+  DB.prepare("UPDATE settings SET value = ? WHERE key = 'zelle'").bind(JSON.stringify({ name: 'Wadadli Studio', handle: 'pay@example.com' })).run();
+  assert.equal((await call('GET', '/config')).body.zelle.handle, 'pay@example.com');
+});
+
 let order;
 test('guest places an order, Zelle alert marks it paid', async () => {
   const r = await call('POST', '/orders', { items: [{ product: 'sky', size: 'M', qty: 1 }], customer: { email: 'guest@example.com', name: 'Jordan Smith' }, delivery: { method: 'ship', line1: '1 Main St', city: 'Brooklyn', state: 'ny', zip: '11216' } });

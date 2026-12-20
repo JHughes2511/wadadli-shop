@@ -148,6 +148,7 @@ on('GET', '/account', async ({ db, request }) => {
 
 // ---- orders ----
 on('POST', '/orders', async ({ db, env, body, request }) => {
+  if (!(await getConfig(db)).zelle.handle) fail('Online checkout opens soon. Please visit or call the studio to order.', 403);
   await limit(db, request, 'order', 15, 3600);
   const cust = body.customer || {};
   const email = normEmail(cust.email);
