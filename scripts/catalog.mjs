@@ -86,7 +86,7 @@ export const config = {
   points: { signup_bonus: 50, earn_per_dollar: 1, w_per_dollar: 20 },
   tax_bps: 0,
   hold_hours: 48,
-  instagram: '',
+  instagram: 'https://www.instagram.com/wadadlinewyork',
   policy: [
     'This item ships Standard Ground via FedEx or UPS, based on delivery location, with an estimated shipping time of 3–5 business days. DHL or USPS final delivery, where applicable, is estimated to arrive in 5–10 business days. In rare cases, delays at the warehouse or carrier can extend that timeframe.',
     'Expedited shipping: some items may need additional processing time and might not meet the holiday cutoff, even with expedited shipping. Any specific shipping disclaimers will be noted on the product page.',

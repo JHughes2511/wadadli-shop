@@ -20,6 +20,37 @@ const store = {
   set(k, v) { try { localStorage.setItem('wad:' + k, JSON.stringify(v)); } catch (e) {} }
 };
 const usd = (c) => '$' + (c / 100).toFixed(2);
+
+// Display currencies: [symbol, fallback rate per US dollar, decimals]. Live rates come from /api/locale.
+// Keep in step with lib/currency.js and the currency menus in index.html.
+const CURRENCIES = {
+  USD: ['$', 1, 2], CAD: ['CA$', 1.38, 2], EUR: ['€', 0.86, 2], GBP: ['£', 0.75, 2], AUD: ['A$', 1.52, 2],
+  JPY: ['¥', 155, 0], CHF: ['CHF ', 0.80, 2], XCD: ['EC$', 2.70, 2], BBD: ['Bds$', 2.00, 2]
+};
+
+// Studio opening hours, in New York time. days: Sunday first; '' = closed.
+const HOURS = { tz: 'America/New_York', days: ['14:00-21:00', '', '14:00-21:00', '14:00-21:00', '14:00-21:00', '14:00-21:00', '14:00-21:00'] };
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function studioHours(h) {
+  const o = Object.assign({}, HOURS, h || {}); const days = o.days;
+  const t12 = (hm) => { let [H, M] = hm.split(':').map(Number); const ap = H >= 12 ? 'PM' : 'AM'; H = H % 12 || 12; return H + ':' + String(M).padStart(2, '0') + ' ' + ap; };
+  const range = (d) => d.split('-').map(t12).join(' – ');
+  let today = new Date().getDay();
+  try { today = DAY_NAMES.indexOf(new Intl.DateTimeFormat('en-US', { timeZone: o.tz, weekday: 'long' }).format(new Date())); } catch (e) {}
+  let hoursToday;
+  if (days[today]) hoursToday = 'Open today ' + range(days[today]);
+  else {
+    let n = 1; while (n < 7 && !days[(today + n) % 7]) n++;
+    const d = (today + n) % 7;
+    hoursToday = n < 7 ? 'Closed today · Open ' + (n === 1 ? 'tomorrow' : DAY_NAMES[d]) + ' ' + range(days[d]) : 'Closed today';
+  }
+  const open = days.filter(Boolean); const closed = DAY_NAMES.filter((_, i) => !days[i]);
+  const plural = (d) => d + 's';
+  const hoursWeek = open.length && open.every((x) => x === open[0])
+    ? (closed.length ? range(open[0]) + ', closed ' + closed.map(plural).join(' and ') : 'Every day ' + range(open[0]))
+    : DAY_NAMES.map((d, i) => d.slice(0, 3) + ' ' + (days[i] ? range(days[i]) : 'closed')).join(' · ');
+  return { hoursToday, hoursWeek };
+}
 const STATUS = { awaiting_payment: 'Awaiting payment', paid: 'Paid', shipped: 'Shipped', ready_for_pickup: 'Ready for pickup', completed: 'Completed', cancelled: 'Cancelled', expired: 'Expired' };
 
 export class App extends DCLogic {
@@ -29,7 +60,7 @@ export class App extends DCLogic {
     this.state = { view: 'home', cat: 'all', sort: 'featured', hideSold: false, sel: 0, img: 0, size: '', msg: false, ptab: 'desc', ctlSize: '',
       bag: store.get('bag', []), bagOpen: false, searchOpen: false, q: '', notified: {}, joined: store.get('joined', false), joinMsg: "You're on the list.",
       menu: false, mTab: 'new', mSub: false, filter: false, fSort: 'featured', fCat: 'all', fHide: false, descOpen: false,
-      slide: 0, scrolled: false, foot: {}, currency: store.get('currency', 'USD'),
+      slide: 0, scrolled: false, foot: {}, currency: store.get('currency', 'USD'), rates: null,
       acct: false, acctTab: 'points', signedIn: false, email: '', acctEmail: '', acctCode: '', codeSent: false, acctBusy: false, acctMsgText: '',
       optIn: true, points: 0, orders: [], usePts: false,
       pop: false, popDone: false,
@@ -49,6 +80,13 @@ export class App extends DCLogic {
     this._auto = setInterval(() => { if (this.state.view === 'home' && !this.state.menu && !this.state.pop) this.setState({ slide: (this.state.slide + 1) % 3 }); }, 7000);
     this._popT = setTimeout(() => { if (!store.get('popSeen', false) && !this.state.signedIn && !this.state.joined && this.state.view === 'home') { store.set('popSeen', true); this.setState({ pop: true }); } }, 6000);
     this.loadAccount();
+    // Show prices in the visitor's local currency unless they picked one themselves.
+    fetch('/api/locale', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (!j || !j.rates) return;
+      const up = { rates: j.rates };
+      if (!store.get('curPicked', false) && CURRENCIES[j.currency]) up.currency = j.currency;
+      this.setState(up);
+    }).catch(() => {});
   }
   componentDidUpdate(prevProps, prev) {
     const st = this.state;
@@ -207,8 +245,9 @@ export class App extends DCLogic {
     const st = this.state; const c = this.cfg();
     const bonus = c.points.signup_bonus; const earn = c.points.earn_per_dollar; const wRate = Math.max(1, c.points.w_per_dollar);
     const inW = st.currency === 'W';
-    const CUR = { USD: ['$', 1, 2], EUR: ['€', 0.86, 2], GBP: ['£', 0.75, 2], JPY: ['¥', 160, 0], XCD: ['EC$', 2.70, 2], CHF: ['CHF ', 0.80, 2] };
-    const rates = Object.assign({}, CUR, c.currencies || {});
+    const rates = {};
+    for (const [k, v] of Object.entries(CURRENCIES)) rates[k] = [v[0], (st.rates && st.rates[k] > 0) ? st.rates[k] : v[1], v[2]];
+    Object.assign(rates, c.currencies || {});
     const money = (n, code) => { const r = rates[code] || rates.USD; return r[0] + (n * r[1]).toLocaleString('en-US', { minimumFractionDigits: r[2], maximumFractionDigits: r[2] }); };
     const fmt = (u) => (inW ? Math.round(u * wRate).toLocaleString('en-US') + ' W' : money(u, st.currency));
     const list = this.catalog();
@@ -372,7 +411,7 @@ export class App extends DCLogic {
       ? [{ src: '/img/photos/hero-mango.jpg', fit: 'cover', blend: 'normal', label: 'Collection I', go: () => this.go('collection') }, { src: '/img/photos/hero-kick.jpg', fit: 'cover', blend: 'normal', label: "'Wadadli Brooklyn' Hoodie", go: () => this.shop('hoodies') }, { src: '/img/photos/mango-1.jpg', fit: 'cover', blend: 'normal', label: 'Shop the look', go: () => this.go('look') }, { src: '/img/photos/community-denim-jacket.jpg', fit: 'cover', blend: 'normal', label: 'Community', go: () => this.page('community') }]
       : list.filter((x) => x.cat === st.mTab).slice(0, 4).map((x) => ({ src: x.imgs[0].src, fit: x.imgs[0].fit, blend: x.imgs[0].blend, label: x.name, go: () => this.open(list.indexOf(x)) }));
     const openAcct = () => this.setState(Object.assign(this.closeAll(), { acct: true, acctMsgText: '' }));
-    const ig = c.instagram || 'https://www.instagram.com/';
+    const ig = c.instagram || 'https://www.instagram.com/wadadlinewyork';
     const foot = [
       { k: 'join', title: 'Join our list', isJoin: true, links: [] },
       { k: 'shop', title: 'Shop', links: catKeys.map((ck) => ({ label: catNames[ck], go: () => this.shop(ck) })) },
@@ -436,7 +475,9 @@ export class App extends DCLogic {
       mRows, mTiles,
       mSubRows: catKeys.map((ck) => ({ label: ck === 'all' ? 'All products' : 'Shop ' + catNames[ck], go: () => this.shop(ck) })),
       mLinks: [{ label: 'Diary', go: () => this.page('diary') }, { label: 'Community', go: () => this.page('community') }, { label: 'Wadadli Points', go: openAcct }, { label: 'Visit the studio', go: () => this.go('visit') }, { label: 'Size guide', go: () => this.go('size') }],
-      currency: st.currency, onCurrency: (e) => this.setState({ currency: e.target.value }),
+      currency: st.currency, onCurrency: (e) => { store.set('curPicked', true); this.setState({ currency: e.target.value }); },
+      hasCurNote: !inW && st.currency !== 'USD', curNote: 'Prices in ' + st.currency + ' are estimates. You pay in US dollars at checkout.',
+      ...studioHours(c.hours),
       foot,
       joined: st.joined, notJoined: !st.joined, joinMsg: st.joinMsg, join: (e) => this.join(e),
       // account

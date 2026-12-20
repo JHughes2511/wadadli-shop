@@ -10,6 +10,7 @@ import { json, bad, parseJSON, EMAIL_RE, normEmail, clean, setCookie, cookies, r
 import { listProducts, getConfig, getContent, customerByEmail, ensureCustomer, giveSignupBonus, addPoints, sessionCustomer, publicOrder, expireOrders, markPaid, nextOrderCode, productRow, DEFAULT_CONFIG } from '../../lib/store.js';
 import { priceOrder } from '../../lib/pricing.js';
 import { parseZelleEmail, matchPayment } from '../../lib/zelle.js';
+import { currencyFor, getRates } from '../../lib/currency.js';
 import { sendMail, mailReady, orderEmailsOn, shippoReady, shippoRates, shippoBuy } from '../../lib/services.js';
 
 const routes = [];
@@ -60,6 +61,12 @@ async function limit(db, request, action, max, windowSec) {
 // ======================= storefront =======================
 on('GET', '/products', async ({ db }) => json({ products: await listProducts(db) }, 200, { 'cache-control': 'public, max-age=30' }));
 on('GET', '/config', async ({ db }) => json(await getConfig(db), 200, { 'cache-control': 'public, max-age=30' }));
+// Visitor's display currency (from Cloudflare's country lookup) and current exchange rates.
+on('GET', '/locale', async ({ request }) => {
+  const country = (request.cf && request.cf.country) || '';
+  const { rates, live } = await getRates();
+  return json({ country, currency: currencyFor(country), rates, live }, 200, { 'cache-control': 'private, no-store' });
+});
 on('GET', '/content', async ({ db }) => json(await getContent(db), 200, { 'cache-control': 'public, max-age=30' }));
 
 on('POST', '/subscribe', async ({ db, body, request }) => {

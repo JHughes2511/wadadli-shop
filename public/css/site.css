@@ -1,6 +1,6 @@
-body{margin:0;font-family:'EB Garamond',Georgia,'Times New Roman',serif;font-weight:400;color:#111;background:#fff;-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:Cochin,'EB Garamond',Georgia,'Times New Roman',serif;font-weight:400;color:#111;background:#fff;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font-family:inherit}
-.disp{font-family:'EB Garamond',Georgia,serif;font-weight:400}
+.disp{font-family:Cochin,'EB Garamond',Georgia,serif;font-weight:400}
 .nl{background:none;border:0;padding:6px 0;margin:0;font:inherit;color:inherit;cursor:pointer;text-transform:uppercase;letter-spacing:.16em;font-size:11px}
 .nl:hover,.fl:hover{opacity:.55}
 .fl{background:none;border:0;padding:0;margin:0;font:inherit;font-size:14px;color:#111;cursor:pointer;text-align:left}
