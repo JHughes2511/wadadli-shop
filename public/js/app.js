@@ -335,7 +335,7 @@ export class App extends DCLogic {
       favOn: st.favs.includes(p.key) ? 'true' : 'false', favFill: st.favs.includes(p.key) ? 'currentColor' : 'none', fav: () => this.toggleFav(p.key),
       soldOut: disabled, tagLabel: isSold(p) ? 'Sold out' : 'Coming soon',
       main: Object.assign({ alt: p.name + ', image ' + (idx + 1) + ' of ' + p.imgs.length }, p.imgs[idx]), thumb: p.imgs[0], multi: p.imgs.length > 1,
-      boxStyle: p.key.startsWith('poster-') ? 'position:relative;aspect-ratio:4/5;background:#f1f1f1;overflow:hidden;width:100%;max-width:calc((100vh - 200px) * 4 / 5);margin:0 auto' : 'position:relative;aspect-ratio:4/5;background:#f1f1f1;overflow:hidden',
+      boxStyle: (p.key.startsWith('poster-') || p.cat === 'hats') ? 'position:relative;aspect-ratio:4/5;background:#f1f1f1;overflow:hidden;width:100%;max-width:calc((100vh - 200px) * 4 / 5);margin:0 auto' : 'position:relative;aspect-ratio:4/5;background:#f1f1f1;overflow:hidden',
       bar: 'position:absolute;top:0;height:2px;background:#111;left:' + (idx / p.imgs.length * 100) + '%;width:' + (100 / p.imgs.length) + '%;transition:left .3s',
       prev: () => go(-1), next: () => go(1),
       ts: (e) => { this._tx = e.touches[0].clientX; },
