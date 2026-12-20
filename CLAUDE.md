@@ -38,6 +38,8 @@ Remind Jaire of this list when the site is ready to launch.
 - [ ] Pickup at 419 Putnam on or off, and the pickup note.
 - [ ] Ship-from address (private; used for Shippo labels).
 - [ ] Check Admin shows Zelle ingest as ready (confirms ZELLE_INGEST_SECRET).
+- [ ] Shipping for posters: $8 flat likely doesn't cover an 18x24 poster tube.
+- [ ] Posters: art is 2:3 but sold as 18"x24" (3:4); web files ~75 dpi at that size (print needs ~300). English Harbour poster says Saint John Parish (it's Saint Paul); Jolly Harbour says St. John's (it's Saint Mary). Jaire to confirm.
 
 ## Open items (as of Dec 20, 2026)
 - Jaire to confirm: Zelle email/phone, flat shipping price (placeholder $8), free-shipping threshold, sales tax (placeholder 0%, check with accountant), whether to offer pickup.
