@@ -111,7 +111,7 @@ export class App extends DCLogic {
     if (n.view === 'shop') return '#/shop/' + n.cat;
     if (n.view === 'product') return '#/product/' + ((this.catalog()[n.sel] || {}).key || '');
     if (n.view === 'order') return '#/order/' + n.code + '/' + n.token;
-    if (n.view === 'home') return '#/';
+    if (n.view === 'home') return window.location.pathname; // plain wadadli.shop, no #/
     return '#/' + n.view;
   }
   parseHash() {
