@@ -14,6 +14,7 @@ Wadadli.shop: the clothing store for Wadadli Studio New York (a sub-label of Wad
 - Original design prototype: Claude artifact "Wadadli.shop — Kith-style redesign" (public). `public/index.html` + `public/js/app.js` were ported from it; keep them in sync with what Jaire approved there.
 - Template syntax in `index.html`: `{{holes}}`, `<sc-if value>`, `<sc-for list as>`, `onClick="{{ fn }}"`. Every value comes from `App.renderVals()` in `public/js/app.js`. The runtime is `public/js/dc.js` (Preact). Inputs with `onChange` fire on every keystroke for text-like inputs (including `type="{{…}}"`).
 - Routes are clean paths (`/shop/tees`, `/product/mango`, `/order/WAD-1001/<token>`, `/checkout`, `/diary`, `/community`), no `#/` (Jaire's wish). Cloudflare Pages serves index.html for any unknown path because there is no 404.html: don't add one. Old `#/…` links are still read and tidied on load. Browser back / swipe-back must return to the previous page.
+- When replacing a picture, save it under a NEW file name (e.g. `-2.jpg`) and update the product's image path in D1: browsers keep `/img/*` for 7 days, so a Cloudflare purge alone doesn't reach visitors who already saw the old one.
 - Product shots: `fit: contain, blend: multiply` (white background). Lifestyle photos: `fit: cover` with a `pos` focus point.
 
 ## Code map

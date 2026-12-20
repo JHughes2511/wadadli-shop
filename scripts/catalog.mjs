@@ -84,11 +84,11 @@ export const products = [
   { key: 'poster-willikies', name: 'Willikies Poster', price: 15000, status: 'coming_soon', cat: 'accessories', fit: '', swap: false, sizes: [POSTER_SIZE], weight_oz: 16,
     imgs: [POSTER('willikies')], desc: ['A vintage-style travel poster of Willikies, Saint Philip Parish, Wadadli.', ...POSTER_DESC], details: POSTER_D },
   { key: 'poster-saint-johns', name: "Saint John's Poster", price: 15000, status: 'coming_soon', cat: 'accessories', fit: '', swap: false, sizes: [POSTER_SIZE], weight_oz: 16,
-    imgs: [POSTER('saint-johns')], desc: ["A vintage-style travel poster of Saint John's, Wadadli.", ...POSTER_DESC], details: POSTER_D },
+    imgs: [POSTER('saint-johns-2')], desc: ["A vintage-style travel poster of Saint John's, Wadadli.", ...POSTER_DESC], details: POSTER_D },
   { key: 'poster-ffryes-beach', name: 'Ffryes Beach Poster', price: 15000, status: 'coming_soon', cat: 'accessories', fit: '', swap: false, sizes: [POSTER_SIZE], weight_oz: 16,
     imgs: [POSTER('ffryes-beach')], desc: ['A vintage-style travel poster of Ffryes Beach, Saint Mary Parish, Wadadli.', ...POSTER_DESC], details: POSTER_D },
   { key: 'poster-jolly-harbour', name: 'Jolly Harbour Poster', price: 15000, status: 'coming_soon', cat: 'accessories', fit: '', swap: false, sizes: [POSTER_SIZE], weight_oz: 16,
-    imgs: [POSTER('jolly-harbour')], desc: ['A vintage-style travel poster of Jolly Harbour, Wadadli.', ...POSTER_DESC], details: POSTER_D }
+    imgs: [POSTER('jolly-harbour-2')], desc: ['A vintage-style travel poster of Jolly Harbour, Wadadli.', ...POSTER_DESC], details: POSTER_D }
 ].map((p, i) => Object.assign({ sizes: STD, sold_sizes: [], eyebrow: 'Wadadli Studio New York', weight_oz: p.cat === 'hoodies' ? 40 : (p.cat === 'hats' ? 8 : 10), sort: i }, p));
 
 export const content = {
