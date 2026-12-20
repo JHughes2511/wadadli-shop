@@ -12,6 +12,12 @@ async function load(apiPath, fallback) {
   return r.json();
 }
 
+// Posters: block right-click / long-press "Save image" and dragging. (Screenshots can't be blocked by any website;
+// the site only ever has web-size poster images, never the print files.)
+const isPoster = (t) => t && t.tagName === 'IMG' && (t.getAttribute('src') || '').includes('/img/posters/');
+document.addEventListener('contextmenu', (e) => { if (isPoster(e.target)) e.preventDefault(); });
+document.addEventListener('dragstart', (e) => { if (isPoster(e.target)) e.preventDefault(); });
+
 Promise.all([
   load('/api/products', '/data/products.json'),
   load('/api/content', '/data/content.json'),

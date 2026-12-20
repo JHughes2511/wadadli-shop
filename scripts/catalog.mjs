@@ -3,6 +3,14 @@
 // products in the admin portal (/admin), not here.
 const P = (name, pos) => ({ src: '/img/products/' + name + '.jpg', fit: 'contain', pos: pos || 'center', blend: 'multiply' });
 const L = (name, pos) => ({ src: '/img/photos/' + name + '.jpg', fit: 'cover', pos: pos || '50% 8%', blend: 'normal' });
+// Posters: web-size images only (1200 x 1800). Print files are never put on the site.
+const POSTER = (name) => ({ src: '/img/posters/' + name + '.jpg', fit: 'contain', pos: 'center', blend: 'normal' });
+const POSTER_SIZE = '18" x 24"';
+const POSTER_DESC = [
+  'Printed on Epson Somerset Velvet Fine Art Paper: a 100% cotton paper with a velvet-textured matte surface, designed to enhance depth and richness in prints. It offers archival performance with a luxurious texture.',
+  'Giclée printed with archival pigment inks, as opposed to the dye inks that normal printers use. This lets the print capture the vibrancy, depth and texture of the art.'
+];
+const POSTER_D = ['Size: 18" x 24" (45.7 x 61 cm)', 'Borderless print', 'Epson Somerset Velvet Fine Art Paper, 100% cotton', 'Velvet-textured matte surface', 'Giclée printed with archival pigment inks'];
 const STD = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const OVER = ['Oversized and boxy fit', 'Dropped shoulders', 'Made in Portugal', 'Fabric: 100% organic cotton | Rib 1x1 with 5% Lycra'];
 const WB = "A classic 'Wadadli Brooklyn' shirt captures the essence of Caribbean culture, crafted from lightweight 7.9oz organic cotton with a smooth finish. Named after Antigua before colonization, Wadadli Brooklyn embodies the journey of immigrants who bring their roots with them. This shirt reflects the spirit of food and community, infused with nuff love. Made from high-quality materials, it's a meaningful addition to your wardrobe and a lovely gift for someone special, allowing them to wear the pride of Caribbean culture.";
@@ -64,7 +72,23 @@ export const products = [
     desc: ["5-panel, 3¾\" structured crown 'Wadadli Brooklyn' embroidery trucker mesh cap."], details: ['Fabric: polyester foam front, mesh back', 'Rounded bill', 'Neon orange snap closure'] },
   { key: 'islandhat', name: 'Island Embroidery Hat', price: 6000, status: 'sold_out', cat: 'hats', fit: '', swap: false, sizes: ['One size'],
     imgs: [P('hat-island'), L('hat-island-life', '50% 30%')],
-    desc: ['5-panel low profile, 3" structured low crown. Wadadli Island embroidery, over 17,000 stitches.'], details: ['Fabric: stone washed two-tone canvas', 'Rounded bill', 'Charcoal and sand', 'Snap closure'] }
+    desc: ['5-panel low profile, 3" structured low crown. Wadadli Island embroidery, over 17,000 stitches.'], details: ['Fabric: stone washed two-tone canvas', 'Rounded bill', 'Charcoal and sand', 'Snap closure'] },
+  { key: 'poster-nelsons-dockyard', name: "Nelson's Dockyard Poster", price: 15000, status: 'active', cat: 'accessories', fit: '', swap: false, sizes: [POSTER_SIZE], weight_oz: 16,
+    imgs: [POSTER('nelsons-dockyard')], desc: ["A vintage-style travel poster of Nelson's Dockyard, English Harbour, Saint Paul Parish, Wadadli.", ...POSTER_DESC], details: POSTER_D },
+  { key: 'poster-long-bay', name: 'Long Bay Poster', price: 15000, status: 'active', cat: 'accessories', fit: '', swap: false, sizes: [POSTER_SIZE], weight_oz: 16,
+    imgs: [POSTER('long-bay')], desc: ['A vintage-style travel poster of Long Bay, Saint Philip Parish, Wadadli.', ...POSTER_DESC], details: POSTER_D },
+  { key: 'poster-english-harbour', name: 'English Harbour Poster', price: 15000, status: 'active', cat: 'accessories', fit: '', swap: false, sizes: [POSTER_SIZE], weight_oz: 16,
+    imgs: [POSTER('english-harbour')], desc: ['A vintage-style travel poster of English Harbour, Wadadli.', ...POSTER_DESC], details: POSTER_D },
+  { key: 'poster-dickenson-bay', name: 'Dickenson Bay Poster', price: 15000, status: 'active', cat: 'accessories', fit: '', swap: false, sizes: [POSTER_SIZE], weight_oz: 16,
+    imgs: [POSTER('dickenson-bay')], desc: ['A vintage-style travel poster of Dickenson Bay, Saint John Parish, Wadadli.', ...POSTER_DESC], details: POSTER_D },
+  { key: 'poster-willikies', name: 'Willikies Poster', price: 15000, status: 'active', cat: 'accessories', fit: '', swap: false, sizes: [POSTER_SIZE], weight_oz: 16,
+    imgs: [POSTER('willikies')], desc: ['A vintage-style travel poster of Willikies, Saint Philip Parish, Wadadli.', ...POSTER_DESC], details: POSTER_D },
+  { key: 'poster-saint-johns', name: "Saint John's Poster", price: 15000, status: 'active', cat: 'accessories', fit: '', swap: false, sizes: [POSTER_SIZE], weight_oz: 16,
+    imgs: [POSTER('saint-johns')], desc: ["A vintage-style travel poster of Saint John's, Wadadli.", ...POSTER_DESC], details: POSTER_D },
+  { key: 'poster-ffryes-beach', name: 'Ffryes Beach Poster', price: 15000, status: 'active', cat: 'accessories', fit: '', swap: false, sizes: [POSTER_SIZE], weight_oz: 16,
+    imgs: [POSTER('ffryes-beach')], desc: ['A vintage-style travel poster of Ffryes Beach, Saint Mary Parish, Wadadli.', ...POSTER_DESC], details: POSTER_D },
+  { key: 'poster-jolly-harbour', name: 'Jolly Harbour Poster', price: 15000, status: 'active', cat: 'accessories', fit: '', swap: false, sizes: [POSTER_SIZE], weight_oz: 16,
+    imgs: [POSTER('jolly-harbour')], desc: ['A vintage-style travel poster of Jolly Harbour, Wadadli.', ...POSTER_DESC], details: POSTER_D }
 ].map((p, i) => Object.assign({ sizes: STD, sold_sizes: [], eyebrow: 'Wadadli Studio New York', weight_oz: p.cat === 'hoodies' ? 40 : (p.cat === 'hats' ? 8 : 10), sort: i }, p));
 
 export const content = {

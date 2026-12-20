@@ -16,3 +16,6 @@
 
 /css/*
   Cache-Control: public, max-age=300
+
+/img/posters/*
+  X-Robots-Tag: noimageindex

@@ -49,3 +49,5 @@ section[id]{scroll-margin-top:72px}
 .drawer{width:100%}.scrim{display:none}
 .cohalf{grid-template-columns:minmax(0,1fr)}
 }
+/* Posters: no long-press "Save image", no dragging the picture out, no selecting it. */
+img[src*="/img/posters/"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;user-drag:none}
