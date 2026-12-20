@@ -24,6 +24,19 @@ Wadadli.shop: the clothing store for Wadadli Studio New York (a sub-label of Wad
 - `public/admin/` — vanilla JS admin portal.
 - Tests: `npm test` (uses Node's built-in SQLite as a D1 stand-in). Run them after every backend change.
 
+## Setup progress (Dec 20, 2026)
+- Done: D1 database `wadadli-shop` created and loaded; Pages project live at https://wadadli-shop.pages.dev with the `DB` binding; secrets ADMIN_PASSWORD, SESSION_SECRET, ZELLE_INGEST_SECRET added.
+- Deferred until the site is fully ready: README step 3 (shop settings), steps 4–8 (Zelle forwarding, Resend, Shippo, R2, domain).
+
+## Pre-launch checklist (do when the website is finished, before going public)
+Remind Jaire of this list when the site is ready to launch.
+- [ ] /admin → Settings: Zelle email or phone (currently blank, so checkout has no Zelle details).
+- [ ] Shipping price (placeholder $8) and free-shipping threshold (currently none).
+- [ ] Sales tax (placeholder 0%; confirm with accountant).
+- [ ] Pickup at 419 Putnam on or off, and the pickup note.
+- [ ] Ship-from address (private; used for Shippo labels).
+- [ ] Check Admin shows Zelle ingest as ready (confirms ZELLE_INGEST_SECRET).
+
 ## Open items (as of Dec 20, 2026)
 - Domain: launch on `wadadli-shop.pages.dev` first, or switch wadadli.shop from GoDaddy now? (Jaire to decide.)
 - Jaire to confirm: Zelle email/phone, flat shipping price (placeholder $8), free-shipping threshold, sales tax (placeholder 0%, check with accountant), whether to offer pickup.
