@@ -264,7 +264,7 @@ export class App extends DCLogic {
       const i = list.indexOf(p); const a = p.imgs[0]; const b = p.imgs[1] || a;
       const sizes = p.sizes.filter((s) => !(p.sold_sizes || []).includes(s));
       const favOn = st.favs.includes(p.key);
-      return { isCard: true, isPromo: false, favOn: favOn ? 'true' : 'false', favFill: favOn ? 'currentColor' : 'none', fav: () => this.toggleFav(p.key), name: p.name, price: priceOf(p), swap: p.swap, fcls: p.swap ? 'pf' : '', tag: isSold(p) || isSoon(p), tagLabel: isSold(p) ? 'Sold out' : 'Coming soon',
+      return { isCard: true, isPromo: false, favOn: favOn ? 'true' : 'false', favFill: favOn ? 'currentColor' : 'none', favColor: a.fit === 'cover' ? '#fff' : '#111', fav: () => this.toggleFav(p.key), name: p.name, price: priceOf(p), swap: p.swap, fcls: p.swap ? 'pf' : '', tag: isSold(p) || isSoon(p), tagLabel: isSold(p) ? 'Sold out' : 'Coming soon',
         front: a.src, frontFit: a.fit, frontPos: a.pos, frontBlend: a.blend, back: b.src, backFit: b.fit, backPos: b.pos, backBlend: b.blend,
         canQuick: p.status === 'active' && sizes.length > 0,
         quick: sizes.map((s) => ({ label: s === 'One size' ? 'Add' : s, add: () => this.add(p, s) })),
