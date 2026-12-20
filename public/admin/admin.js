@@ -91,9 +91,9 @@ function vHome(m) {
 // ---------------- orders ----------------
 function vOrders(m) {
   const list = state.oFilter === 'open' ? state.orders.filter((o) => ['awaiting_payment', 'paid', 'ready_for_pickup'].includes(o.status)) : state.orders;
-  m.innerHTML = `<div class="row" style="margin-bottom:12px">
-    <select id="of" style="width:auto">${[['open', 'Open orders'], ['all', 'All'], ...Object.entries(STATUS)].map(([k, l]) => `<option value="${k}" ${state.oFilter === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-    <input id="oq" placeholder="Search code, name, email" value="${esc(state.oQuery)}" style="flex:1;min-width:160px"><button class="b ghost" id="os">Search</button></div>
+  m.innerHTML = `<div class="filters">
+    <select id="of">${[['open', 'Open orders'], ['all', 'All'], ...Object.entries(STATUS)].map(([k, l]) => `<option value="${k}" ${state.oFilter === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <div class="search"><input id="oq" placeholder="Search code, name, email" value="${esc(state.oQuery)}"><button class="b ghost" id="os">Search</button></div></div>
   ${list.length ? list.map(orderCard).join('') : '<p class="muted">No orders here.</p>'}`;
   $('#of').onchange = (e) => { state.oFilter = e.target.value; load('orders'); };
   $('#os').onclick = () => { state.oQuery = $('#oq').value.trim(); load('orders'); };
@@ -194,9 +194,9 @@ function vProductEdit(m) {
   </div>
   <h3>Photos</h3><div class="card"><p class="muted">First photo is the main one. "Product shot" = white background (shown whole). "Photo" = lifestyle picture (fills the frame; focus sets which part stays in view, like 50% 20%).</p>
     <div class="imgs">${p.imgs.map((im, i) => `<div class="im"><img src="${esc(im.src)}" alt="" style="object-fit:${im.fit};object-position:${esc(im.pos)}">
-      <select data-imfit="${i}" style="padding:4px;margin-top:4px"><option value="product" ${im.fit === 'contain' ? 'selected' : ''}>Product shot</option><option value="photo" ${im.fit !== 'contain' ? 'selected' : ''}>Photo</option></select>
-      <input data-impos="${i}" value="${esc(im.pos)}" style="padding:4px;margin-top:4px" title="Focus">
-      <div class="row" style="margin-top:4px;gap:4px"><button class="b ghost" data-imup="${i}" style="padding:3px 7px">↑</button><button class="b ghost" data-imdown="${i}" style="padding:3px 7px">↓</button><button class="b warn" data-imdel="${i}" style="padding:3px 7px">✕</button></div></div>`).join('')}</div>
+      <select class="sm" data-imfit="${i}"><option value="product" ${im.fit === 'contain' ? 'selected' : ''}>Product shot</option><option value="photo" ${im.fit !== 'contain' ? 'selected' : ''}>Photo</option></select>
+      <input class="sm" data-impos="${i}" value="${esc(im.pos)}" title="Focus">
+      <div class="row" style="margin-top:6px;gap:4px"><button class="b ghost" data-imup="${i}" style="padding:3px 7px">↑</button><button class="b ghost" data-imdown="${i}" style="padding:3px 7px">↓</button><button class="b warn" data-imdel="${i}" style="padding:3px 7px">✕</button></div></div>`).join('')}</div>
     <div class="row" style="margin-top:10px"><input type="file" id="f-upload" accept="image/*" multiple style="width:auto"><span class="muted">or</span><input id="f-path" placeholder="/img/photos/name.jpg" style="flex:1;min-width:160px"><button class="b ghost" id="f-addpath">Add</button></div>
   </div>
   <div class="row"><button class="b" id="save">Save product</button>${p.isNew ? '' : '<button class="b warn" id="del">Delete</button>'}</div>`;
