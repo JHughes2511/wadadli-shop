@@ -56,3 +56,5 @@ img[src*="/img/posters/"]{padding:12%;box-sizing:border-box;object-fit:contain !
 /* Desktop: two tall photos side by side (Kith-style) instead of one tall photo stretched wide. Phones show one. */
 .dual2{display:none}
 @media (min-width:900px){.dual1{width:50% !important}.dual2{display:block;left:50% !important;width:50% !important}}
+/* Phones: slightly smaller header icons so heart, account and bag don't crowd the logo. */
+@media (max-width:699px){.hicons{margin-right:-6px !important}.hicons>button{width:34px !important}.hicons svg{width:18px;height:18px}.hicons>button>img{height:18px !important}}
