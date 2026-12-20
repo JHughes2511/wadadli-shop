@@ -13,7 +13,7 @@ Wadadli.shop: the clothing store for Wadadli Studio New York (a sub-label of Wad
 - Kith.com mobile layout (header transparent over the hero with white logo; menu left; account + bag right; logo centered and never crowded).
 - Original design prototype: Claude artifact "Wadadli.shop — Kith-style redesign" (public). `public/index.html` + `public/js/app.js` were ported from it; keep them in sync with what Jaire approved there.
 - Template syntax in `index.html`: `{{holes}}`, `<sc-if value>`, `<sc-for list as>`, `onClick="{{ fn }}"`. Every value comes from `App.renderVals()` in `public/js/app.js`. The runtime is `public/js/dc.js` (Preact). Inputs with `onChange` fire on every keystroke for text-like inputs (including `type="{{…}}"`).
-- Routes are hash-based (`#/shop/tees`, `#/product/mango`, `#/order/WAD-1001/<token>`, `#/checkout`, `#/diary`, `#/community`); browser back / swipe-back must return to the previous page.
+- Routes are clean paths (`/shop/tees`, `/product/mango`, `/order/WAD-1001/<token>`, `/checkout`, `/diary`, `/community`), no `#/` (Jaire's wish). Cloudflare Pages serves index.html for any unknown path because there is no 404.html: don't add one. Old `#/…` links are still read and tidied on load. Browser back / swipe-back must return to the previous page.
 - Product shots: `fit: contain, blend: multiply` (white background). Lifestyle photos: `fit: cover` with a `pos` focus point.
 
 ## Code map

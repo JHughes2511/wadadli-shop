@@ -181,7 +181,7 @@ on('POST', '/orders', async ({ db, env, body, request }) => {
       q.subtotal, q.shipping, q.tax, q.discount, q.points_used, customer ? q.points_earned : 0, q.total, expires).run();
   if (q.points_used && useAccount) await addPoints(db, useAccount.id, -q.points_used, 'Points used on ' + code, code);
   const order = await db.prepare('SELECT * FROM orders WHERE code = ?').bind(code).first();
-  const link = new URL(request.url).origin + '/#/order/' + code + '/' + token;
+  const link = new URL(request.url).origin + '/order/' + code + '/' + token;
   if (orderEmailsOn(env)) await sendMail(env, orderEmail(order, cfg, link, 'placed')).catch((e) => console.error(e));
   if (env.ADMIN_EMAIL && mailReady(env)) await sendMail(env, { to: env.ADMIN_EMAIL, subject: 'New order ' + code + ' · ' + usd(q.total), text: name + ' (' + email + ') placed ' + code + ' for ' + usd(q.total) + ', ' + method + '. Waiting on Zelle.' }).catch(() => {});
   return json({ order: publicOrder(order) });
@@ -238,7 +238,7 @@ async function afterPaid(db, env, request, code) {
   const o = await db.prepare('SELECT * FROM orders WHERE code = ?').bind(code).first();
   if (orderEmailsOn(env)) {
     const cfg = await getConfig(db);
-    await sendMail(env, orderEmail(o, cfg, new URL(request.url).origin + '/#/order/' + o.code + '/' + o.token, 'paid')).catch((e) => console.error(e));
+    await sendMail(env, orderEmail(o, cfg, new URL(request.url).origin + '/order/' + o.code + '/' + o.token, 'paid')).catch((e) => console.error(e));
   }
 }
 
@@ -341,7 +341,7 @@ on('POST', '/admin/orders/:code/status', async ({ db, env, request, params, body
     await db.prepare('UPDATE orders SET ' + keys.map((k) => k + ' = ?').join(', ') + ' WHERE id = ?').bind(...keys.map((k) => fields[k]), o.id).run();
     if ((to === 'shipped' || to === 'ready_for_pickup') && orderEmailsOn(env) && body.notify !== false) {
       const fresh = await db.prepare('SELECT * FROM orders WHERE id = ?').bind(o.id).first();
-      await sendMail(env, orderEmail(fresh, await getConfig(db), new URL(request.url).origin + '/#/order/' + o.code + '/' + o.token, to)).catch((e) => console.error(e));
+      await sendMail(env, orderEmail(fresh, await getConfig(db), new URL(request.url).origin + '/order/' + o.code + '/' + o.token, to)).catch((e) => console.error(e));
     }
   }
   return json({ ok: true });

@@ -105,17 +105,20 @@ export class App extends DCLogic {
   catalog() { return this.props.products; }
   keyIndex(k) { return Math.max(0, this.catalog().findIndex((x) => x.key === k)); }
 
-  // ---------- navigation (hash URLs, so the back button and shared links work) ----------
+  // ---------- navigation (clean URLs like /shop/tees, so the back button and shared links work) ----------
   snap() { const st = this.state; return { view: st.view, cat: st.cat, sel: st.sel, code: st.ord && st.ord.code, token: st.ord && st.ord.token }; }
   hashFor(n) {
-    if (n.view === 'shop') return '#/shop/' + n.cat;
-    if (n.view === 'product') return '#/product/' + ((this.catalog()[n.sel] || {}).key || '');
-    if (n.view === 'order') return '#/order/' + n.code + '/' + n.token;
-    if (n.view === 'home') return window.location.pathname; // plain wadadli.shop, no #/
-    return '#/' + n.view;
+    if (n.view === 'shop') return '/shop/' + n.cat;
+    if (n.view === 'product') return '/product/' + ((this.catalog()[n.sel] || {}).key || '');
+    if (n.view === 'order') return '/order/' + n.code + '/' + n.token;
+    if (n.view === 'home') return '/';
+    return '/' + n.view;
   }
   parseHash() {
-    const parts = (window.location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+    // Old links used #/shop/tees etc.; read those too (the address is tidied on load).
+    const h = (window.location.hash || '').replace(/^#\/?/, '');
+    const path = /^(shop|product|order|diary|community|checkout)(\/|$)/.test(h) ? h : window.location.pathname.replace(/^\/+/, '');
+    const parts = path.split('/').filter(Boolean).map(decodeURIComponent);
     const v = parts[0] || 'home';
     if (v === 'shop') return { view: 'shop', cat: parts[1] || 'all', sel: 0 };
     if (v === 'product') return { view: 'product', cat: 'all', sel: this.keyIndex(parts[1]) };

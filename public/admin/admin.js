@@ -173,7 +173,7 @@ function vProducts(m) {
 function vProductEdit(m) {
   const p = state.editing;
   const opt = (list, cur) => list.map(([k, l]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${l}</option>`).join('');
-  m.innerHTML = `<div class="row" style="justify-content:space-between"><button class="b ghost" id="back">← Products</button>${p.isNew ? '' : `<a href="/#/product/${esc(p.key)}" target="_blank" class="muted">View on site</a>`}</div>
+  m.innerHTML = `<div class="row" style="justify-content:space-between"><button class="b ghost" id="back">← Products</button>${p.isNew ? '' : `<a href="/product/${esc(p.key)}" target="_blank" class="muted">View on site</a>`}</div>
   <div class="card" style="margin-top:12px">
     <div class="grid">
       <div><label>Name</label><input id="f-name" value="${esc(p.name)}"></div>
