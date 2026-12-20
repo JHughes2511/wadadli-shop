@@ -8,7 +8,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "wadadli-shop"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "ab04b643-bbee-4050-9deb-195e9fcedc27"
 
 # Optional: photo uploads from the admin portal (Cloudflare R2, free up to 10 GB).
 # Uncomment after `npx wrangler r2 bucket create wadadli-images`.
