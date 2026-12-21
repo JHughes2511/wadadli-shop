@@ -330,12 +330,18 @@ export class App extends DCLogic {
     const cpSizes = cp.sizes.filter((s) => !(cp.sold_sizes || []).includes(s));
     const ctlSize = cpSizes.includes(st.ctlSize) ? st.ctlSize : cpSizes[0];
     const earnFor = (cents) => Math.floor(cents / 100 * earn);
+    // Colours: products named "Name, Colour" that share the same Name are shown as colour choices.
+    const famOf = (x) => { const k = x.name.lastIndexOf(', '); return k > 0 ? [x.name.slice(0, k), x.name.slice(k + 2)] : [x.name, '']; };
+    const [fam, colour] = famOf(p);
+    const sibs = colour ? list.filter((x) => x.status !== 'hidden' && famOf(x)[0] === fam && famOf(x)[1]) : [];
     const cur = {
+      hasColors: sibs.length > 1, colorName: colour,
+      colors: sibs.map((x) => { const on = x.key === p.key; const im = x.imgs[0] || {}; return { label: famOf(x)[1], on: on ? 'true' : 'false', src: im.src, fit: im.fit, pos: im.pos, blend: im.blend, pick: () => { if (!on) this.openKey(x.key); }, style: 'position:relative;width:64px;aspect-ratio:4/5;background:#f1f1f1;padding:0;cursor:pointer;overflow:hidden;border:1px solid ' + (on ? '#111' : 'transparent') + ';outline:' + (on ? '1px solid #111' : 'none') + ';outline-offset:2px' }; }),
       name: p.name, price: priceOf(p), eyebrow: (p.eyebrow || 'Wadadli Studio New York') + ' · ' + catNames[p.cat], catLabel: catNames[p.cat], goCat: () => this.shop(p.cat),
       favOn: st.favs.includes(p.key) ? 'true' : 'false', favFill: st.favs.includes(p.key) ? 'currentColor' : 'none', fav: () => this.toggleFav(p.key),
       soldOut: disabled, tagLabel: isSold(p) ? 'Sold out' : 'Coming soon',
       main: Object.assign({ alt: p.name + ', image ' + (idx + 1) + ' of ' + p.imgs.length }, p.imgs[idx]), thumb: p.imgs[0], multi: p.imgs.length > 1,
-      boxStyle: (p.key.startsWith('poster-') || p.cat === 'hats') ? 'position:relative;aspect-ratio:4/5;background:#f1f1f1;overflow:hidden;width:100%;max-width:calc((100vh - 200px) * 4 / 5);margin:0 auto' : 'position:relative;aspect-ratio:4/5;background:#f1f1f1;overflow:hidden',
+      boxStyle: 'position:relative;aspect-ratio:4/5;background:#f1f1f1;overflow:hidden;width:100%;max-width:calc((100vh - 200px) * 4 / 5);margin:0 auto',
       bar: 'position:absolute;top:0;height:2px;background:#111;left:' + (idx / p.imgs.length * 100) + '%;width:' + (100 / p.imgs.length) + '%;transition:left .3s',
       prev: () => go(-1), next: () => go(1),
       ts: (e) => { this._tx = e.touches[0].clientX; },

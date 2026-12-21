@@ -598,7 +598,7 @@
   },
   {
    "key": "manifest",
-   "name": "Wadadli x Manifest Running Club Hoodie",
+   "name": "Wadadli x Manifest Running Club Hoodie, Washed Olive Oil",
    "price_cents": 8000,
    "status": "sold_out",
    "cat": "hoodies",
@@ -613,7 +613,7 @@
     "XXL"
    ],
    "sold_sizes": [],
-   "eyebrow": "Designed by Wadadli New York Manifest Running Club",
+   "eyebrow": "Designed by Wadadli Studio New York",
    "desc": [
     "Mission: the running club is raising funds to support its runners on their path toward building healthier lifestyles. Proceeds from every hoodie sold go directly toward sponsoring race entries for runners and hosting community-building events.",
     "Why does this matter? For many new runners, the idea of signing up for their first race can feel overwhelming. The process can be confusing, and the confidence to take that first step is not always there. But imagine if your run club community said, \"We believe in you.\" Imagine if your entry into a 5K, 10K, half marathon, or even a marathon was sponsored. Would you start to believe in yourself too? We think so. That simple act of encouragement has the power to change how a person sees themselves and to lay the foundation for a lifelong, healthy lifestyle.",
@@ -629,14 +629,74 @@
    ],
    "imgs": [
     {
-     "src": "/img/products/manifest.jpg",
+     "src": "/img/products/manifest-olive.jpg",
      "fit": "contain",
      "pos": "center",
      "blend": "multiply"
+    },
+    {
+     "src": "/img/photos/manifest-olive-front.jpg",
+     "fit": "cover",
+     "pos": "50% 30%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/manifest-olive-back.jpg",
+     "fit": "cover",
+     "pos": "50% 40%",
+     "blend": "normal"
     }
    ],
    "weight_oz": 40,
    "sort": 12
+  },
+  {
+   "key": "manifest-white",
+   "name": "Wadadli x Manifest Running Club Hoodie, Vintage White",
+   "price_cents": 8000,
+   "status": "sold_out",
+   "cat": "hoodies",
+   "fit": "",
+   "swap": false,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "sold_sizes": [],
+   "eyebrow": "Designed by Wadadli Studio New York",
+   "desc": [
+    "Mission: the running club is raising funds to support its runners on their path toward building healthier lifestyles. Proceeds from every hoodie sold go directly toward sponsoring race entries for runners and hosting community-building events.",
+    "Why does this matter? For many new runners, the idea of signing up for their first race can feel overwhelming. The process can be confusing, and the confidence to take that first step is not always there. But imagine if your run club community said, \"We believe in you.\" Imagine if your entry into a 5K, 10K, half marathon, or even a marathon was sponsored. Would you start to believe in yourself too? We think so. That simple act of encouragement has the power to change how a person sees themselves and to lay the foundation for a lifelong, healthy lifestyle.",
+    "By purchasing a hoodie, you are not only getting a thoughtfully designed, wearable piece of art; you are also uplifting a community that is too often overlooked. Each hoodie is a vote of confidence for you, for your fellow runners, and for the power of community."
+   ],
+   "details": [
+    "Made in Portugal",
+    "Subtle oversized fit",
+    "Fabric: 100% organic cotton",
+    "Color: Washed Olive Oil & Vintage White",
+    "Construction: double stitched shoulders and kangaroo pockets",
+    "33oz | 460 GSM | Heavyweight French terry | Unisex | Pre-shrunk"
+   ],
+   "imgs": [
+    {
+     "src": "/img/photos/manifest-white-back.jpg",
+     "fit": "cover",
+     "pos": "50% 45%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/manifest-white-front.jpg",
+     "fit": "cover",
+     "pos": "50% 30%",
+     "blend": "normal"
+    }
+   ],
+   "weight_oz": 40,
+   "sort": 13
   },
   {
    "key": "tote",
@@ -662,7 +722,7 @@
     }
    ],
    "weight_oz": 10,
-   "sort": 13
+   "sort": 14
   },
   {
    "key": "denim",
@@ -688,7 +748,7 @@
     }
    ],
    "weight_oz": 10,
-   "sort": 14
+   "sort": 15
   },
   {
    "key": "brooklynhat",
@@ -744,7 +804,7 @@
     }
    ],
    "weight_oz": 8,
-   "sort": 15
+   "sort": 16
   },
   {
    "key": "islandhat",
@@ -783,7 +843,7 @@
     }
    ],
    "weight_oz": 8,
-   "sort": 16
+   "sort": 17
   },
   {
    "key": "poster-nelsons-dockyard",
@@ -819,7 +879,7 @@
     }
    ],
    "weight_oz": 16,
-   "sort": 17
+   "sort": 18
   },
   {
    "key": "poster-long-bay",
@@ -855,7 +915,7 @@
     }
    ],
    "weight_oz": 16,
-   "sort": 18
+   "sort": 19
   },
   {
    "key": "poster-english-harbour",
@@ -891,7 +951,7 @@
     }
    ],
    "weight_oz": 16,
-   "sort": 19
+   "sort": 20
   },
   {
    "key": "poster-dickenson-bay",
@@ -927,7 +987,7 @@
     }
    ],
    "weight_oz": 16,
-   "sort": 20
+   "sort": 21
   },
   {
    "key": "poster-willikies",
@@ -963,7 +1023,7 @@
     }
    ],
    "weight_oz": 16,
-   "sort": 21
+   "sort": 22
   },
   {
    "key": "poster-saint-johns",
@@ -999,7 +1059,7 @@
     }
    ],
    "weight_oz": 16,
-   "sort": 22
+   "sort": 23
   },
   {
    "key": "poster-ffryes-beach",
@@ -1035,7 +1095,7 @@
     }
    ],
    "weight_oz": 16,
-   "sort": 23
+   "sort": 24
   },
   {
    "key": "poster-jolly-harbour",
@@ -1071,7 +1131,7 @@
     }
    ],
    "weight_oz": 16,
-   "sort": 24
+   "sort": 25
   }
  ]
 }
