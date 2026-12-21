@@ -360,13 +360,13 @@
    "details": [],
    "imgs": [
     {
-     "src": "/img/products/anniv-front.jpg",
+     "src": "/img/products/anniv-front-2.jpg",
      "fit": "contain",
      "pos": "center",
      "blend": "multiply"
     },
     {
-     "src": "/img/products/anniv-back.jpg",
+     "src": "/img/products/anniv-back-2.jpg",
      "fit": "contain",
      "pos": "center",
      "blend": "multiply"
@@ -460,13 +460,13 @@
    ],
    "imgs": [
     {
-     "src": "/img/products/nuff-front.jpg",
+     "src": "/img/products/nuff-front-2.jpg",
      "fit": "contain",
      "pos": "center",
      "blend": "multiply"
     },
     {
-     "src": "/img/products/nuff-back.jpg",
+     "src": "/img/products/nuff-back-2.jpg",
      "fit": "contain",
      "pos": "center",
      "blend": "multiply"

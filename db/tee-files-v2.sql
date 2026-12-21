@@ -1,0 +1,2 @@
+UPDATE products SET images = REPLACE(REPLACE(images, '/img/products/anniv-front.jpg', '/img/products/anniv-front-2.jpg'), '/img/products/anniv-back.jpg', '/img/products/anniv-back-2.jpg') WHERE key = 'anniv';
+UPDATE products SET images = REPLACE(REPLACE(images, '/img/products/nuff-front.jpg', '/img/products/nuff-front-2.jpg'), '/img/products/nuff-back.jpg', '/img/products/nuff-back-2.jpg') WHERE key = 'nuff';
