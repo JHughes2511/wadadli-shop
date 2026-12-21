@@ -143,6 +143,14 @@ export class App extends DCLogic {
   page(v) { this.push({ view: v, cat: this.state.cat, sel: this.state.sel }); this.setState(Object.assign(this.closeAll(), { view: v, coErrorMsg: '' })); this.scroll(null); }
   open(i) { this.push({ view: 'product', cat: this.state.cat, sel: i }); const p = this.catalog()[i]; this.setState(Object.assign(this.closeAll(), { view: 'product', sel: i, img: 0, ptab: 'desc', ctlSize: '', size: p.sizes.length === 1 ? p.sizes[0] : '', msg: false })); this.scroll(null); }
   openKey(k) { this.open(this.keyIndex(k)); }
+  // Switch colour in place: same scroll spot, same size if available, address updated without a new history step.
+  switchColor(k) {
+    const i = this.keyIndex(k); const p = this.catalog()[i]; if (!p) return;
+    const st = this.state; const size = p.sizes.includes(st.size) && !(p.sold_sizes || []).includes(st.size) ? st.size : (p.sizes.length === 1 ? p.sizes[0] : '');
+    const n = { view: 'product', cat: st.cat, sel: i };
+    window.history.replaceState({ wad: Object.assign({}, n, { y: window.scrollY || 0 }) }, '', this.hashFor(n));
+    this.setState({ sel: i, img: 0, size, msg: false });
+  }
   // Favorites are kept in this browser (no sign-in needed).
   toggleFav(key) { const f = this.state.favs; this.setState({ favs: f.includes(key) ? f.filter((k) => k !== key) : [key].concat(f) }); }
   add(p, size) {
@@ -334,9 +342,11 @@ export class App extends DCLogic {
     const famOf = (x) => { const k = x.name.lastIndexOf(', '); return k > 0 ? [x.name.slice(0, k), x.name.slice(k + 2)] : [x.name, '']; };
     const [fam, colour] = famOf(p);
     const sibs = colour ? list.filter((x) => x.status !== 'hidden' && famOf(x)[0] === fam && famOf(x)[1]) : [];
+    this._pre = this._pre || new Set();
+    sibs.forEach((x) => (x.imgs || []).forEach((im) => { if (im.src && !this._pre.has(im.src)) { this._pre.add(im.src); const pi = new Image(); pi.src = im.src; } }));
     const cur = {
       hasColors: sibs.length > 1, colorName: colour,
-      colors: sibs.map((x) => { const on = x.key === p.key; const im = x.imgs[0] || {}; return { label: famOf(x)[1], on: on ? 'true' : 'false', src: im.src, fit: im.fit, pos: im.pos, blend: im.blend, pick: () => { if (!on) this.openKey(x.key); }, style: 'position:relative;width:64px;aspect-ratio:4/5;background:#f1f1f1;padding:0;cursor:pointer;overflow:hidden;border:1px solid ' + (on ? '#111' : 'transparent') + ';outline:' + (on ? '1px solid #111' : 'none') + ';outline-offset:2px' }; }),
+      colors: sibs.map((x) => { const on = x.key === p.key; const im = x.imgs[0] || {}; return { label: famOf(x)[1], on: on ? 'true' : 'false', src: im.src, fit: im.fit, pos: im.pos, blend: im.blend, pick: () => { if (!on) this.switchColor(x.key); }, style: 'position:relative;width:64px;aspect-ratio:4/5;background:#f1f1f1;padding:0;cursor:pointer;overflow:hidden;border:1px solid ' + (on ? '#111' : 'transparent') + ';outline:' + (on ? '1px solid #111' : 'none') + ';outline-offset:2px' }; }),
       name: p.name, price: priceOf(p), eyebrow: (p.eyebrow || 'Wadadli Studio New York') + ' · ' + catNames[p.cat], catLabel: catNames[p.cat], goCat: () => this.shop(p.cat),
       favOn: st.favs.includes(p.key) ? 'true' : 'false', favFill: st.favs.includes(p.key) ? 'currentColor' : 'none', fav: () => this.toggleFav(p.key),
       soldOut: disabled, tagLabel: isSold(p) ? 'Sold out' : 'Coming soon',

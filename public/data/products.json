@@ -603,7 +603,7 @@
    "status": "sold_out",
    "cat": "hoodies",
    "fit": "",
-   "swap": false,
+   "swap": true,
    "sizes": [
     "XS",
     "S",
@@ -628,6 +628,12 @@
     "33oz | 460 GSM | Heavyweight French terry | Unisex | Pre-shrunk"
    ],
    "imgs": [
+    {
+     "src": "/img/products/manifest-olive-front.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
     {
      "src": "/img/products/manifest-olive.jpg",
      "fit": "contain",
@@ -657,7 +663,7 @@
    "status": "sold_out",
    "cat": "hoodies",
    "fit": "",
-   "swap": false,
+   "swap": true,
    "sizes": [
     "XS",
     "S",
@@ -682,6 +688,18 @@
     "33oz | 460 GSM | Heavyweight French terry | Unisex | Pre-shrunk"
    ],
    "imgs": [
+    {
+     "src": "/img/products/manifest-white-front.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/products/manifest-white-back.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
     {
      "src": "/img/photos/manifest-white-back.jpg",
      "fit": "cover",
