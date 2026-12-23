@@ -815,7 +815,7 @@
    ],
    "imgs": [
     {
-     "src": "/img/products/hat-brooklyn.jpg",
+     "src": "/img/products/hat-brooklyn-2.jpg",
      "fit": "contain",
      "pos": "center",
      "blend": "multiply"
@@ -872,7 +872,7 @@
    ],
    "imgs": [
     {
-     "src": "/img/products/hat-island.jpg",
+     "src": "/img/products/hat-island-2.jpg",
      "fit": "contain",
      "pos": "center",
      "blend": "multiply"
