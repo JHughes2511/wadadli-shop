@@ -591,6 +591,12 @@
      "fit": "cover",
      "pos": "50% 40%",
      "blend": "normal"
+    },
+    {
+     "src": "/img/photos/pink-detail.jpg",
+     "fit": "cover",
+     "pos": "50% 50%",
+     "blend": "normal"
     }
    ],
    "weight_oz": 40,
@@ -758,6 +764,24 @@
    ],
    "details": [],
    "imgs": [
+    {
+     "src": "/img/photos/denim-front.jpg",
+     "fit": "cover",
+     "pos": "50% 80%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/denim-angle.jpg",
+     "fit": "cover",
+     "pos": "50% 80%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/photos/denim-detail.jpg",
+     "fit": "cover",
+     "pos": "50% 50%",
+     "blend": "normal"
+    },
     {
      "src": "/img/photos/denim.jpg",
      "fit": "cover",
