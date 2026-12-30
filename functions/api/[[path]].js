@@ -455,8 +455,8 @@ const PARTNER_FIELDS = {
 };
 // The dated histories on each entry, and what type each column is.
 const PARTNER_LOGS = {
-  stockist: { orders: { date: 'date', items: 'text', qty: 'int', total_cents: 'int', paid: 'bool' } },
-  person: { sends: { sent_on: 'date', delivered_on: 'date', items: 'long', tracking: 'text', value: 'text', note: 'text' } },
+  stockist: { orders: { date: 'date', items: 'text', qty: 'int', total_cents: 'int', paid: 'bool' }, comms: { date: 'date', who: 'text', summary: 'long' } },
+  person: { sends: { sent_on: 'date', delivered_on: 'date', items: 'long', tracking: 'text', value: 'text', note: 'text' }, comms: { date: 'date', who: 'text', summary: 'long' } },
   maker: {
     actions: { task: 'text', owner: 'text', due: 'date', done: 'bool' },
     samples: { date: 'date', item: 'text', stage: 'text', cost: 'text', note: 'long' },
