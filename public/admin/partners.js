@@ -33,10 +33,10 @@ export const LISTS = {
     title: 'Models & Influencers', one: 'person', tab: 'people', sort: 'name',
     status: { prospect: 'To contact', contacted: 'Contacted', to_send: 'To send', sent: 'Sent', delivered: 'Delivered', posted: 'Posted', passed: 'Passed' },
     pill: { contacted: 'shipped', sent: 'shipped', delivered: 'coming_soon', posted: 'paid', passed: 'cancelled' },
-    fields: [['role', 'Type', 'select', ['', 'Model', 'Influencer', 'Both', 'Stylist', 'Athlete / skater', 'Photographer / film', 'Creative']], ['audience', 'Followers'], ['audience_on', 'Followers checked on', 'date'], ['content', 'What they create', 'area'], ['why', 'Why connect with them', 'area'], ['instagram', 'Instagram'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['stylist', 'Stylist'], ['stylist_instagram', 'Stylist Instagram'], ['height', 'Height'], ['size', 'Usual size'], ...SIZES, ['address', 'Mailing address', 'area'], ['location', 'Location'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes', 'area']],
+    fields: [['role', 'Type', 'select', ['', 'Model', 'Influencer', 'Both', 'Stylist', 'Athlete', 'Photographer / film', 'Creative']], ['sport', 'Type of athlete (pick or type your own)', 'pick', ['Skater', 'Basketball player', 'Basketball coach', 'Football player', 'Soccer player', 'Baseball player', 'Tennis player', 'Pickleball player', 'Padel player', 'Runner', 'Track athlete', 'Boxer', 'Golfer', 'Surfer', 'Cyclist', 'Swimmer']], ['audience', 'Followers'], ['audience_on', 'Followers checked on', 'date'], ['content', 'What they create', 'area'], ['why', 'Why connect with them', 'area'], ['instagram', 'Instagram'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['stylist', 'Stylist'], ['stylist_instagram', 'Stylist Instagram'], ['height', 'Height'], ['size', 'Usual size'], ...SIZES, ['address', 'Mailing address', 'area'], ['location', 'Location'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes', 'area']],
     logs: [ACTIONS, COMMS, ['sends', 'Product sent', 'Add shipment', [['sent_on', 'Sent', 'date'], ['delivered_on', 'Delivered', 'date'], ['items', 'Items and sizes', 'area'], ['tracking', 'Tracking number'], ['value', 'Value'], ['note', 'Notes (posts, feedback)']], (r) => [r.delivered_on || r.sent_on, r.items, [r.delivered_on ? 'delivered' : r.sent_on ? 'sent' : 'not sent', r.tracking && 'tracking ' + r.tracking].filter(Boolean).join(' · ')]]],
-    sub: (p) => [p.role, p.audience && p.audience + ' followers', p.location].filter(Boolean).join(' · '),
-    csv: ['name', 'status', 'role', 'audience', 'audience_on', 'content', 'why', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', ...SIZES.map(([k]) => k), 'address', 'location', 'shipments', 'follow_up_on', 'notes']
+    sub: (p) => [p.role, p.sport, p.audience && p.audience + ' followers', p.location].filter(Boolean).join(' · '),
+    csv: ['name', 'status', 'role', 'sport', 'audience', 'audience_on', 'content', 'why', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', ...SIZES.map(([k]) => k), 'address', 'location', 'shipments', 'follow_up_on', 'notes']
   }
 };
 export const TAB_KINDS = { stockists: 'stockist', makers: 'maker', people: 'person' };
@@ -50,7 +50,7 @@ const places = (v) => String(v || '').replace(/\(.*?\)/g, '').split('/').map((x)
 const FACETS = {
   stockist: [['country', 'All countries', (p) => places(p.country)], ['city', 'All cities', (p) => places(p.city)]],
   maker: [['region', 'All countries / regions', (p) => places(p.region)], ['activity', 'Active and pending', (p) => [p.activity].filter(Boolean)], ['todo', 'Any next step', (p) => [openActions(p).length ? 'Has open action items' : 'No open action items']]],
-  person: [['role', 'All types', (p) => [p.role].filter(Boolean)], ['location', 'All locations', (p) => places(p.location)], ['size', 'All sizes', (p) => [p.size].filter(Boolean)]]
+  person: [['role', 'All types', (p) => [p.role].filter(Boolean)], ['sport', 'All sports', (p) => String(p.sport || '').split('/').map((x) => x.trim()).filter(Boolean)], ['location', 'All locations', (p) => places(p.location)], ['size', 'All sizes', (p) => [p.size].filter(Boolean)]]
 };
 // Everything written on an entry, without the field names, so a search for "email" doesn't match every row.
 export const words = (v) => (v && typeof v === 'object' ? Object.values(v).map(words).join(' ') : String(v == null ? '' : v));
@@ -213,6 +213,7 @@ function editor(m, kind, L, ctx) {
   const control = (attr, type, value, options) => {
     if (type === 'area') return `<textarea ${attr}>${esc(value)}</textarea>`;
     if (type === 'select') return `<select ${attr}>${[...new Set(['', ...options, value || ''])].map((o) => `<option value="${esc(o)}" ${o === (value || '') ? 'selected' : ''}>${esc(o || '—')}</option>`).join('')}</select>`;
+    if (type === 'pick') { const id = attr.replace(/\W/g, '') + '-list'; return `<input ${attr} list="${id}" value="${esc(value || '')}"><datalist id="${id}">${options.map((o) => `<option value="${esc(o)}">`).join('')}</datalist>`; }
     if (type === 'check') return `<input type="checkbox" ${attr} ${value ? 'checked' : ''}>`;
     if (type === 'money') return `<input ${attr} inputmode="decimal" value="${value ? (value / 100).toFixed(2) : ''}">`;
     return `<input ${attr} type="${type || 'text'}" value="${esc(value || '')}">`;
