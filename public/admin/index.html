@@ -47,7 +47,7 @@
   .todo { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid #f0f0f0; font-size: 14px; }
   .tick { display: flex; gap: 8px; align-items: flex-start; } .todo input, .tick input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: #111; cursor: pointer; }
   .todo a { flex: 1; min-width: 0; text-decoration: none; } .todo a span { display: block; color: #444; } .todo a:hover b { text-decoration: underline; }
-  .due { flex: none; font-size: 13px; color: #666; } .late { color: #b3261e; } .due.late, .due.soon { font-weight: 600; } .due.soon { color: #8a5a00; }
+  .due { flex: none; font-size: 13px; color: #666; text-align: right; } .late { color: #b3261e; } .due .late, .due .soon { font-weight: 600; } .due .soon { color: #8a5a00; }
   .feed h4 { margin: 12px 0 2px; font-size: 12px; font-weight: 600; color: #6b6b6b; }
   .event { position: relative; display: block; padding: 7px 0; font-size: 14px; text-decoration: none; overflow-wrap: anywhere; } .event span { color: #555; } .event:hover b { text-decoration: underline; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #b3261e; margin-right: 6px; }
@@ -126,6 +126,7 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
   @media (max-width: 640px) {
     input, select, textarea, label > input:not([type=checkbox]), label > select, label > textarea { font-size: 16px; }
+    .todo { flex-wrap: wrap; } .todo .due { flex: 1 0 100%; text-align: left; padding-left: 23px; margin-top: -6px; }
     .status-grid { grid-template-columns: 1fr 1fr; } .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .keys { grid-template-columns: 1fr 1fr; } .quick .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; } .quick input { padding: 8px; }
     #p-chips .chips, main > .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px 12px; padding: 0 14px 4px; scrollbar-width: none; } .chips button { flex: none; }

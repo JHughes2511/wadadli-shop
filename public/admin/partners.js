@@ -64,16 +64,19 @@ export const pill = (p) => `<span class="pill ${LISTS[p.kind].pill[p.status] || 
 // The last day anything happened with someone (never a future date).
 const lastActive = (p) => [p.contacted_on, p.sent_on, p.replied_on, latest(p, 'sent_on'), latest(p, 'delivered_on'), ...['comms', 'samples', 'orders'].flatMap((k) => (p[k] || []).map((x) => x.date))].filter((d) => d && d <= today()).sort().pop() || '';
 
-// Open action items and follow-up dates, soonest first. Used on Home and on each list.
+// The last day we were in touch: the newest note, or the emailed / contacted / replied dates.
+const lastContact = (p) => [p.contacted_on, p.sent_on, p.replied_on, ...(p.comms || []).map((c) => c.date)].filter((d) => d && d <= today()).sort().pop() || '';
+// Open action items and follow-ups, longest since last contact first (never contacted go last). Used on Home and on each list.
 export function todoList(partners) {
   return partners.filter((p) => !closed(p)).flatMap((p) => {
     const acts = (p.actions || []).map((a, i) => ({ p, i, task: a.task, owner: a.owner, due: a.due, done: a.done })).filter((a) => !a.done);
     const covered = !p.follow_up_on || acts.some((a) => a.due === p.follow_up_on);
     return covered ? acts : [...acts, { p, i: -1, task: 'Follow up', owner: '', due: p.follow_up_on }];
-  }).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+  }).map((t) => ({ ...t, last: lastContact(t.p) })).sort((a, b) => (a.last || '9999').localeCompare(b.last || '9999') || a.p.name.localeCompare(b.p.name) || (a.due || '9999').localeCompare(b.due || '9999'));
 }
+const fullDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 export const todoRow = (t) => { const late = t.due && daysAway(t.due) < 0; const soon = t.due && daysAway(t.due) === 0;
-  return `<div class="todo"><input type="checkbox" data-done="${t.p.id}" ${t.i < 0 ? 'data-follow="1"' : ''} data-task="${esc(t.task)}" data-due="${esc(t.due || '')}" aria-label="Mark done: ${esc(t.task)}"><a href="${entryLink(t.p)}"><b>${esc(t.p.name)}</b><span>${esc(t.task)}</span></a>${t.due ? `<span class="due ${late ? 'late' : soon ? 'soon' : ''}">${late ? 'Overdue · ' : ''}${when(t.due)}</span>` : ''}</div>`; };
+  return `<div class="todo"><input type="checkbox" data-done="${t.p.id}" ${t.i < 0 ? 'data-follow="1"' : ''} data-task="${esc(t.task)}" data-due="${esc(t.due || '')}" aria-label="Mark done: ${esc(t.task)}"><a href="${entryLink(t.p)}"><b>${esc(t.p.name)}</b><span>${esc(t.task)}</span></a><span class="due">${t.last ? 'Last contact ' + fullDate(t.last) : 'No contact yet'}${t.due ? `<br><span class="${late ? 'late' : soon ? 'soon' : ''}">${late ? 'Overdue, was due ' : 'Due '}${whenIn(t.due)}</span>` : ''}</span></div>`; };
 // Re-reads the entry before changing one thing on it, so nothing saved elsewhere is overwritten.
 async function change(ctx, id, fn) {
   const p = (await ctx.api('/partners?kind=all')).items.find((x) => x.id === Number(id));

@@ -219,9 +219,9 @@ function vHome(m) {
     ${tile(waitingOnUs, 'Makers waiting on us', '#/makers', true, 'data-waiting')}
   </div>
   <div class="cols">
-    <section class="card" id="todo"><div class="head"><h2>To do <span class="muted">${todo.length || ''}</span></h2></div>
-      ${(state.todoAll ? todo : todo.slice(0, 8)).map(todoRow).join('') || '<p class="muted">Nothing waiting. Next steps you add to a partner show up here.</p>'}
-      ${todo.length > 8 ? `<button class="linkish" id="todo-all">${state.todoAll ? 'Show fewer' : `Show all ${todo.length}`}</button>` : ''}</section>
+    <section class="card" id="todo"><div class="head"><h2>To do <span class="muted">${todo.length || ''}</span></h2>${todo.length > 1 ? '<span class="muted">Oldest contact first</span>' : ''}</div>
+      ${todo.map(todoRow).join('') || '<p class="muted">Nothing waiting. Next steps you add to a partner show up here.</p>'}
+</section>
     <section class="card feed"><div class="head"><h2>Latest updates ${fresh ? `<span class="badge">${fresh} new</span>` : ''}</h2>${chips('feed', kinds, state.feed)}</div>
       ${list.map(line).join('') || '<p class="muted">Nothing yet. Orders, payments, sign-ups and partner notes appear here.</p>'}
       ${picked.length > 12 ? `<button class="linkish" id="feed-all">${state.feedAll ? 'Show fewer' : 'Show more'}</button>` : ''}</section>
@@ -236,7 +236,6 @@ function vHome(m) {
   $('[data-waiting]').onclick = () => setFilter('maker', { activity: 'Pending (waiting on us)' });
   $$('[data-pipe]').forEach((a) => a.onclick = () => { const [k, st] = a.dataset.pipe.split(':'); setFilter(k, { status: st }); });
   $$('[data-feed]').forEach((b) => b.onclick = () => { state.feed = b.dataset.feed; state.feedAll = false; render(); });
-  if ($('#todo-all')) $('#todo-all').onclick = () => { state.todoAll = !state.todoAll; render(); };
   if ($('#feed-all')) $('#feed-all').onclick = () => { state.feedAll = !state.feedAll; render(); };
 }
 
