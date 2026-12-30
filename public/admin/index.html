@@ -87,9 +87,9 @@
   input[type=file] { width: auto; max-width: 100%; font-size: 13px; color: #555; padding: 0; border: 0; background: none; }
   input[type=file]::file-selector-button { font: inherit; font-size: 14px; color: #111; height: 42px; padding: 0 14px; margin-right: 10px; border: 1px solid #111; border-radius: 4px; background: #fff; cursor: pointer; }
   .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .filters select { width: auto; flex: 0 1 200px; }
-  @media (max-width: 640px) { .filters select { flex: 1 1 40%; min-width: 0; } }
-  .filters .search { display: flex; gap: 8px; flex: 1 1 260px; }
+  .filters select { width: auto; flex: 1 1 150px; max-width: 220px; min-width: 0; }
+  @media (max-width: 640px) { .filters select { flex: 1 1 40%; max-width: none; } }
+  .filters .search { display: flex; gap: 8px; flex: 1 1 240px; }
   @media (max-width: 640px) { .filters .search { flex: 1 1 100%; } }
   .filters .search input { flex: 1; min-width: 0; }
   textarea { min-height: 90px; resize: vertical; }
