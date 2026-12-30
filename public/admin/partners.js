@@ -35,7 +35,7 @@ export const LISTS = {
     pill: { contacted: 'shipped', sent: 'shipped', delivered: 'coming_soon', posted: 'paid', passed: 'cancelled' },
     fields: [['role', 'Type', 'select', ['', 'Model', 'Influencer', 'Both', 'Stylist', 'Athlete / skater', 'Photographer / film', 'Creative']], ['audience', 'Followers'], ['audience_on', 'Followers checked on', 'date'], ['content', 'What they create', 'area'], ['why', 'Why connect with them', 'area'], ['instagram', 'Instagram'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['stylist', 'Stylist'], ['stylist_instagram', 'Stylist Instagram'], ['height', 'Height'], ['size', 'Usual size'], ...SIZES, ['address', 'Mailing address', 'area'], ['location', 'Location'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes', 'area']],
     logs: [ACTIONS, COMMS, ['sends', 'Product sent', 'Add shipment', [['sent_on', 'Sent', 'date'], ['delivered_on', 'Delivered', 'date'], ['items', 'Items and sizes', 'area'], ['tracking', 'Tracking number'], ['value', 'Value'], ['note', 'Notes (posts, feedback)']], (r) => [r.delivered_on || r.sent_on, r.items, [r.delivered_on ? 'delivered' : r.sent_on ? 'sent' : 'not sent', r.tracking && 'tracking ' + r.tracking].filter(Boolean).join(' · ')]]],
-    sub: (p) => [p.role, p.audience && p.audience + ' followers', p.location, p.size && 'Size ' + p.size].filter(Boolean).join(' · '),
+    sub: (p) => [p.role, p.audience && p.audience + ' followers', p.location].filter(Boolean).join(' · '),
     csv: ['name', 'status', 'role', 'audience', 'audience_on', 'content', 'why', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', ...SIZES.map(([k]) => k), 'address', 'location', 'shipments', 'follow_up_on', 'notes']
   }
 };
