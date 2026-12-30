@@ -136,14 +136,15 @@ export function partnerView(m, kind, ctx) {
   const lastTalk = (p) => {
     const c = newest(p.comms)[0]; const next = openActions(p)[0]; let text;
     if (c) text = `<b>${esc(when(c.date) || 'No date')}</b> ${esc(c.who)}<div class="muted">${esc(short(c.summary, 130))}</div>`;
-    else if (kind === 'person') text = `<div class="muted">${latest(p, 'delivered_on') ? 'Delivered ' + esc(whenIn(latest(p, 'delivered_on'))) : (p.sends || []).length ? 'Set aside: ' + esc(short(p.sends[0].items, 80)) : p.why ? esc(short(p.why, 130)) : 'Nothing noted yet'}</div>`;
+    else if (kind === 'person') text = `<div class="muted">${latest(p, 'delivered_on') ? 'Delivered ' + esc(whenIn(latest(p, 'delivered_on'))) : (p.sends || []).length ? 'Set aside: ' + esc(short(p.sends[0].items, 80)) : 'Nothing noted yet'}</div>`;
     else if (kind === 'stockist') text = p.sent_on ? `<div class="muted">Emailed ${esc(whenIn(p.sent_on))}, no reply noted</div>${unsend(p)}` : `<div class="muted">Not emailed yet</div><button class="b ghost sm" data-emailed="${p.id}">Mark emailed today</button>`;
     else text = `<div class="muted">${p.contacted_on ? 'Contacted ' + esc(whenIn(p.contacted_on)) + ', no reply noted' : 'Nothing noted yet'}</div>`;
     return text + (next ? `<div class="next">Next: ${esc(short(next.task, 90))}${next.due ? ` <span class="muted">(${esc(whenIn(next.due))})</span>` : ''}</div>` : '');
   };
   const row = (p) => `<tr data-id="${p.id}"><td><a href="${entryLink(p)}"><b>${esc(p.name)}</b></a><div class="muted">${esc(short(L.sub(p), 90))}</div>${p.activity ? `<div class="muted">${esc(p.activity)}</div>` : ''}</td>
     <td class="hide-sm">${kind === 'person' ? (p.instagram ? '@' + esc(handle(p.instagram)) : '') : esc(p.contact)}<div class="muted">${esc(p.email)}</div></td>
-    <td>${lastTalk(p)}</td>
+    ${kind === 'person' ? `<td class="wide text" data-label="What they create">${esc(p.content)}</td><td class="wide text" data-label="Why connect">${esc(p.why)}</td>` : ''}
+    <td class="wide">${lastTalk(p)}</td>
     <td>${pill(p)}${p.follow_up_on && !closed(p) && daysAway(p.follow_up_on) <= 0 ? ' <span class="pill unmatched">Follow up</span>' : ''}</td></tr>`;
   const facets = FACETS[kind].map(([key, label, get]) => ({ key, label, get, values: [...new Set(all.flatMap(get))].sort((a, b) => a.localeCompare(b)) })).filter((x) => x.values.length > 1);
   const matches = (p, anyStatus) => {
@@ -164,13 +165,13 @@ export function partnerView(m, kind, ctx) {
   <p class="muted" id="p-count" aria-live="polite"></p>
   ${todo.length ? `<details class="card fold" ${ctx.state.todoOpen ? 'open' : ''} id="p-todo"><summary><b>To do</b> <span class="muted">${todo.length} open${late ? ` · <span class="late">${late} due</span>` : ''}</span></summary>${todo.map(todoRow).join('')}</details>` : ''}
   ${orders ? `<p class="muted">Wholesale orders so far: <b>${usd(orders)}</b></p>` : ''}
-  <div class="card list"><table><thead><tr><th>Name</th><th class="hide-sm">${kind === 'person' ? 'Instagram' : 'Contact'}</th><th>Last discussion</th><th>Status</th></tr></thead><tbody id="p-rows"></tbody></table></div>`;
+  <div class="card list ${kind === 'person' ? 'people' : ''}"><table><thead><tr><th>Name</th><th class="hide-sm">${kind === 'person' ? 'Instagram' : 'Contact'}</th>${kind === 'person' ? '<th>What they create</th><th>Why connect</th>' : ''}<th>Last discussion</th><th>Status</th></tr></thead><tbody id="p-rows"></tbody></table></div>`;
   const $ = (s) => m.querySelector(s);
   const draw = () => {
     const list = shown(); const pool = all.filter((p) => matches(p, true));
     $('#p-chips').innerHTML = chips('st', [['', 'All', pool.length], ...Object.entries(L.status).map(([k, l]) => [k, l, pool.filter((p) => p.status === k).length]).filter(([k, , n]) => n || f.status === k)], f.status);
     m.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => { f.status = b.dataset.st; draw(); }; });
-    $('#p-rows').innerHTML = list.map(row).join('') || `<tr><td colspan="4" class="muted">${all.length ? 'Nothing matches these filters.' : `Nothing here yet. Use “Add ${L.one}” to start.`}</td></tr>`;
+    $('#p-rows').innerHTML = list.map(row).join('') || `<tr><td colspan="6" class="muted">${all.length ? 'Nothing matches these filters.' : `Nothing here yet. Use “Add ${L.one}” to start.`}</td></tr>`;
     const filtered = f.q || f.status || facets.some((x) => f[x.key]);
     $('#p-count').innerHTML = `Showing ${list.length} of ${all.length}${filtered ? ' · <button class="linkish" id="p-clear">Clear filters</button>' : ''}`;
     if (filtered) $('#p-clear').onclick = () => { filters[kind] = { sort: f.sort }; ctx.render(); };

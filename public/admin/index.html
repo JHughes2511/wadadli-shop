@@ -67,6 +67,9 @@
   a.b { display: inline-block; font-size: 14px; padding: 9px 14px; border-radius: 4px; border: 1px solid #111; background: #111; color: #fff; text-decoration: none; } a.b.ghost { background: #fff; color: #111; }
   button.b.sm { padding: 5px 10px; font-size: 13px; }
   td .b.sm { margin-top: 5px; } .list tbody tr { cursor: pointer; } .list tbody tr:hover { background: #fafaf8; } .list td a { text-decoration: none; } .list td a:hover { text-decoration: underline; } .list td { overflow-wrap: anywhere; } .list .pill { white-space: nowrap; } @media (min-width: 900px) { .list td:nth-child(2) { min-width: 180px; } .list td:nth-child(1) { min-width: 200px; } }
+  main:has(.people) { max-width: 1500px; }
+  @media (min-width: 641px) { .people td, .people th { padding-right: 16px; } .people td.text { width: 21%; font-size: 13px; } .people td:nth-child(1), .people td:nth-child(2) { min-width: 150px; } }
+  @media (min-width: 641px) and (max-width: 1150px) { .people .hide-sm { display: none; } }
   :focus-visible { outline: 2px solid #2b6cb0; outline-offset: 2px; }
   h2 { font-size: 18px; margin: 0 0 12px; }
   h3 { font-size: 15px; margin: 18px 0 8px; }
@@ -130,7 +133,7 @@
     .status-grid { grid-template-columns: 1fr 1fr; } .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .keys { grid-template-columns: 1fr 1fr; } .quick .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; } .quick input { padding: 8px; }
     #p-chips .chips, main > .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px 12px; padding: 0 14px 4px; scrollbar-width: none; } .chips button { flex: none; }
-    .list thead { display: none; } .list tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid #eee; } .list td { border: 0; padding: 0; } .list td:nth-child(3) { grid-column: 1 / -1; order: 3; }
+    .list thead { display: none; } .list tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid #eee; } .list td { border: 0; padding: 0; } .list td.wide { grid-column: 1 / -1; order: 3; } .list td.text:empty { display: none; } .list td.text::before { content: attr(data-label) ": "; color: #6b6b6b; }
     .log summary { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; } .log .t { grid-column: 1 / -1; order: 3; }
   }
   @media (max-width: 640px) { .hide-sm, .list .hide-sm { display: none; } td, th { font-size: 13px; } }
