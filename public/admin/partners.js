@@ -33,7 +33,7 @@ export const LISTS = {
     fields: [['role', 'Type', 'select', ['', 'Model', 'Influencer', 'Both', 'Stylist', 'Athlete', 'Photographer / film', 'Creative']], ['sport', 'Type of athlete (pick or type your own)', 'pick', ['Skater', 'Basketball player', 'Basketball coach', 'Football player', 'Soccer player', 'Baseball player', 'Tennis player', 'Pickleball player', 'Padel player', 'Runner', 'Track athlete', 'Boxer', 'Golfer', 'Surfer', 'Cyclist', 'Swimmer']], ['audience', 'Followers'], ['audience_on', 'Followers checked on', 'date'], ['content', 'What they create', 'area'], ['why', 'Why connect with them', 'area'], ['instagram', 'Instagram'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['stylist', 'Stylist'], ['stylist_instagram', 'Stylist Instagram'], ['height', 'Height'], ['size', 'Usual size'], ...SIZES, ['address', 'Mailing address', 'area'], ['location', 'Location'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes', 'area']],
     logs: [ACTIONS, COMMS, ['sends', 'Product sent', 'Add shipment', [['sent_on', 'Sent', 'date'], ['delivered_on', 'Delivered', 'date'], ['items', 'Items and sizes', 'area'], ['tracking', 'Tracking number'], ['value', 'Value'], ['note', 'Notes (posts, feedback)']], (r) => [r.delivered_on || r.sent_on, r.items, [r.delivered_on ? 'delivered' : r.sent_on ? 'sent' : 'not sent', r.tracking && 'tracking ' + r.tracking].filter(Boolean).join(' · ')]]],
     sub: (p) => [p.role, p.sport, p.audience && p.audience + ' followers', p.location].filter(Boolean).join(' · '),
-    csv: ['name', 'status', 'role', 'sport', 'audience', 'audience_on', 'content', 'why', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', ...SIZES.map(([k]) => k), 'address', 'location', 'shipments', 'follow_up_on', 'notes']
+    csv: ['name', 'starred', 'status', 'role', 'sport', 'audience', 'audience_on', 'content', 'why', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', ...SIZES.map(([k]) => k), 'address', 'location', 'shipments', 'follow_up_on', 'notes']
   }
 };
 // One colour per status, meaning the same thing on every list (green = the goal, grey = not started).
@@ -128,6 +128,16 @@ export const pipeline = (partners) => Object.entries(LISTS).map(([kind, L]) => {
   return `<div class="card pipe"><a href="#/${L.tab}" data-pipe="${kind}:"><b>${L.title}</b><span class="muted">${all.length}</span></a>${Object.entries(L.status).map(([k, l]) => { const n = all.filter((p) => p.status === k).length; return n ? `<a href="#/${L.tab}" data-pipe="${kind}:${k}"><span>${l}</span><span class="bar tone ${TONE[k]}"><i style="width:${Math.round(100 * n / all.length)}%"></i></span><b>${n}</b></a>` : ''; }).join('')}</div>`;
 }).join('');
 
+// The star next to a person: people to contact next. Saves right away.
+const star = (p) => (p.kind === 'person' && p.id ? `<button class="star ${p.starred ? 'on' : ''}" data-star="${p.id}" aria-pressed="${!!p.starred}" aria-label="Star ${esc(p.name)}" title="Star to contact next">${p.starred ? '★' : '☆'}</button>` : '');
+function bindStars(el, ctx, after) {
+  el.querySelectorAll('[data-star]').forEach((b) => { b.onclick = async () => {
+    const id = Number(b.dataset.star); const p = ctx.state.partners.find((x) => x.id === id); const on = !p.starred;
+    const set = (v) => { p.starred = v; if (ctx.state.partner && ctx.state.partner.id === id) ctx.state.partner.starred = v; b.classList.toggle('on', v); b.textContent = v ? '★' : '☆'; b.setAttribute('aria-pressed', v); if (after) after(); };
+    set(on); try { await ctx.api('/partners/' + id + '/star', { on }); } catch (e) { set(!on); toast(e.message); }
+  }; });
+}
+
 // ---------------- a list ----------------
 export function partnerView(m, kind, ctx) {
   const L = LISTS[kind];
@@ -142,7 +152,7 @@ export function partnerView(m, kind, ctx) {
     else text = `<div class="muted">${p.contacted_on ? 'Contacted ' + esc(whenIn(p.contacted_on)) + ', no reply noted' : 'Nothing noted yet'}</div>`;
     return text + (next ? `<div class="next">Next: ${esc(short(next.task, 90))}${next.due ? ` <span class="muted">(${esc(whenIn(next.due))})</span>` : ''}</div>` : '');
   };
-  const row = (p) => `<tr data-id="${p.id}"><td><a href="${entryLink(p)}"><b>${esc(p.name)}</b></a><div class="muted">${esc(short(L.sub(p), 90))}</div>${p.activity ? `<div class="muted">${esc(p.activity)}</div>` : ''}</td>
+  const row = (p) => `<tr data-id="${p.id}"><td>${star(p)}<a href="${entryLink(p)}"><b>${esc(p.name)}</b></a><div class="muted">${esc(short(L.sub(p), 90))}</div>${p.activity ? `<div class="muted">${esc(p.activity)}</div>` : ''}</td>
     <td class="hide-sm">${kind === 'person' ? (p.instagram ? '@' + esc(handle(p.instagram)) : '') : esc(p.contact)}<div class="muted">${esc(p.email)}</div></td>
     ${kind === 'person' ? `<td class="wide text" data-label="What they create">${esc(p.content)}</td><td class="wide text" data-label="Why connect">${esc(p.why)}</td>` : ''}
     <td class="wide">${lastTalk(p)}</td>
@@ -150,7 +160,7 @@ export function partnerView(m, kind, ctx) {
   const facets = FACETS[kind].map(([key, label, get]) => ({ key, label, get, values: [...new Set(all.flatMap(get))].sort((a, b) => a.localeCompare(b)) })).filter((x) => x.values.length > 1);
   const matches = (p, anyStatus) => {
     const text = (words(p) + ' ' + L.status[p.status]).toLowerCase();
-    return (anyStatus || !f.status || p.status === f.status) && facets.every((x) => !f[x.key] || x.get(p).includes(f[x.key]))
+    return (anyStatus || !f.status || p.status === f.status) && (anyStatus === 'all' || !f.star || p.starred) && facets.every((x) => !f[x.key] || x.get(p).includes(f[x.key]))
       && f.q.toLowerCase().split(/\s+/).every((w) => text.includes(w));
   };
   const order = { name: () => 0, recent: (a, b) => lastActive(b).localeCompare(lastActive(a)), next: (a, b) => (nextDate(a) || '9999').localeCompare(nextDate(b) || '9999') };
@@ -171,13 +181,19 @@ export function partnerView(m, kind, ctx) {
   const draw = () => {
     const list = shown(); const pool = all.filter((p) => matches(p, true));
     $('#p-chips').innerHTML = chips('st', [['', 'All', pool.length], ...Object.entries(L.status).map(([k, l]) => [k, l, pool.filter((p) => p.status === k).length, TONE[k]]).filter(([k, , n]) => n || f.status === k)], f.status);
+    if (kind === 'person') {
+      const n = all.filter((p) => p.starred && matches(p, 'all')).length;
+      $('#p-chips .chips').insertAdjacentHTML('beforeend', `<button data-starred class="${f.star ? 'on' : ''}" aria-pressed="${!!f.star}">★ Starred <span>${n}</span></button>`);
+      $('[data-starred]').onclick = () => { f.star = !f.star; draw(); };
+    }
     m.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => { f.status = b.dataset.st; draw(); }; });
     $('#p-rows').innerHTML = list.map(row).join('') || `<tr><td colspan="6" class="muted">${all.length ? 'Nothing matches these filters.' : `Nothing here yet. Use “Add ${L.one}” to start.`}</td></tr>`;
-    const filtered = f.q || f.status || facets.some((x) => f[x.key]);
+    const filtered = f.q || f.status || f.star || facets.some((x) => f[x.key]);
     $('#p-count').innerHTML = `Showing ${list.length} of ${all.length}${filtered ? ' · <button class="linkish" id="p-clear">Clear filters</button>' : ''}`;
     if (filtered) $('#p-clear').onclick = () => { filters[kind] = { sort: f.sort }; ctx.render(); };
     m.querySelectorAll('#p-rows [data-id]').forEach((n) => { n.onclick = (e) => { if (!e.target.closest('a,button')) location.hash = '#/' + L.tab + '/' + n.dataset.id; }; });
     bindEmailed(m, ctx);
+    bindStars($('#p-rows'), ctx, () => { if (f.star) draw(); else $('[data-starred] span').textContent = all.filter((p) => p.starred && matches(p, 'all')).length; });
   };
   draw(); bindTodos(m, ctx);
   if ($('#p-todo')) $('#p-todo').ontoggle = (e) => { ctx.state.todoOpen = e.target.open; };
@@ -191,7 +207,7 @@ export function partnerView(m, kind, ctx) {
 function download(L, items) {
   // A leading = + - @ would be run as a formula by spreadsheet apps, so those cells get a quote mark.
   const cell = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const rows = items.map((p) => L.csv.map((k) => cell(k === 'status' ? L.status[p.status] : k === 'order_count' ? (p.orders || []).length : k === 'order_total' ? usd(total(p)) : k === 'shipments' ? shipments(p) : p[k])).join(','));
+  const rows = items.map((p) => L.csv.map((k) => cell(k === 'starred' ? (p.starred ? 'Yes' : '') : k === 'status' ? L.status[p.status] : k === 'order_count' ? (p.orders || []).length : k === 'order_total' ? usd(total(p)) : k === 'shipments' ? shipments(p) : p[k])).join(','));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + [L.csv.join(','), ...rows].join('\r\n')], { type: 'text/csv' }));
   a.download = 'wadadli-' + L.title.toLowerCase().replace(/[^a-z]+/g, '-') + '.csv'; a.click();
@@ -226,7 +242,7 @@ function editor(m, kind, L, ctx) {
   const facts = [p.contact, p.phone && `<a href="tel:${esc(p.phone.replace(/[^+\d]/g, ''))}">${esc(p.phone)}</a>`, p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`, p.website && `<a href="${esc(link(p.website))}" target="_blank" rel="noopener noreferrer">Website</a>`, p.instagram && `<a href="https://www.instagram.com/${encodeURIComponent(handle(p.instagram))}/" target="_blank" rel="noopener noreferrer">@${esc(handle(p.instagram))}</a>`].map((x, i) => (x && i === 0 ? esc(x) : x)).filter(Boolean);
   const keys = (kind === 'maker' ? [['activity', 'Right now'], ['moq', 'Minimum order'], ['unit_price', 'Unit price'], ['sample_cost', 'Sample cost'], ['lead_time', 'Lead time']] : kind === 'person' ? [['audience_on', 'Followers checked'], ['content', 'What they create'], ['why', 'Why connect'], ['height', 'Height'], ['size', 'Usual size'], ...SIZES.map(([k, l]) => [k, l.replace(/ \(.*/, '')]), ['stylist', 'Stylist'], ['address', 'Mailing address']] : [['sent_on', 'Email sent'], ['replied_on', 'They replied']]).concat([['follow_up_on', 'Follow up'], ['notes', 'Notes']]).filter(([k]) => p[k]);
   m.innerHTML = `<a class="crumb" href="#/${L.tab}">← ${L.title}</a>
-  <div class="head"><div><h1>${p.id ? esc(p.name) : 'New ' + L.one}</h1><div class="muted">${esc(short(L.sub(p), 160))}</div></div>
+  <div class="head"><div><h1>${star(p)}${p.id ? esc(p.name) : 'New ' + L.one}</h1><div class="muted">${esc(short(L.sub(p), 160))}</div></div>
     <div class="row">${p.id ? '<button class="b ghost" id="p-edit">Edit details</button>' : ''}<label class="inline">Status <select id="f-status">${Object.entries(L.status).map(([k, l]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div></div>
   ${facts.length ? `<p class="facts">${facts.join('<i>·</i>')}</p>` : ''}
   ${keys.length && p.id ? `<dl class="card keys">${keys.map(([k, l]) => `<div${['notes', 'content', 'why'].includes(k) ? ' class="wide"' : ''}><dt>${l}</dt><dd>${esc(/_on$/.test(k) ? when(p[k]) : p[k])}${k === 'sent_on' ? '<br>' + unsend(p) : ''}</dd></div>`).join('')}</dl>` : ''}
@@ -259,7 +275,7 @@ function editor(m, kind, L, ctx) {
     if (next) p.actions = [...(p.actions || []), { task: next, owner: 'Jaire', due: $('#q-due').value, done: false }];
     return true;
   };
-  bindTodos(m, ctx); bindEmailed(m, ctx);
+  bindTodos(m, ctx); bindEmailed(m, ctx); bindStars(m, ctx);
   $('#p-details').ontoggle = (e) => { if (p.id) state.detailsOpen = e.target.open; };
   $('#p-save').onclick = run(async () => { read(); takeNote(); await save('Saved'); });
   if (p.id) {

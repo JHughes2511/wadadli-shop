@@ -500,6 +500,7 @@ function partnerInput(kind, p) {
     data[log] = (Array.isArray(p[log]) ? p[log] : []).slice(0, 500).map((row) => Object.fromEntries(Object.entries(columns).map(([c, type]) => [c,
       type === 'date' ? (/^\d{4}-\d{2}-\d{2}$/.test(row[c]) ? row[c] : '') : type === 'int' ? Math.max(0, Math.round(Number(row[c]) || 0)) : type === 'bool' ? !!row[c] : type === 'long' ? multiline(row[c]) : clean(row[c], 500)])));
   }
+  if (p.starred) data.starred = true;
   return { name, status, data: JSON.stringify(data) };
 }
 on('GET', '/admin/partners', async ({ db, url }) => {
@@ -532,6 +533,15 @@ on('POST', '/admin/partners', async ({ db, body }) => {
   else await db.prepare('INSERT INTO partners (kind, name, status, data) VALUES (?, ?, ?, ?)').bind(kind, p.name, p.status, p.data).run();
   const row = await db.prepare('SELECT id FROM partners WHERE kind = ? AND name = ?').bind(kind, p.name).first();
   return json({ ok: true, id: row.id });
+}, { admin: true });
+// The star on a person: { on: true }. Changes nothing else, so quick clicks can't clash with an open entry.
+on('POST', '/admin/partners/:id/star', async ({ db, params, body }) => {
+  await partnersTable(db);
+  const r = await db.prepare('SELECT data FROM partners WHERE id = ?').bind(Number(params.id)).first();
+  if (!r) fail('That entry is no longer on the list.', 404);
+  const { starred, ...data } = parseJSON(r.data, {}); if (body.on) data.starred = true;
+  await db.prepare('UPDATE partners SET data = ? WHERE id = ?').bind(JSON.stringify(data), Number(params.id)).run();
+  return json({ ok: true });
 }, { admin: true });
 // Weekly follower refresh: { day, counts: { handle: '21.3K' } }. Touches only the count and its date.
 on('POST', '/admin/partners/followers', async ({ db, body }) => {
