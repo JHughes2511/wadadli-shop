@@ -467,11 +467,11 @@ on('DELETE', '/admin/content/:id', async ({ db, params }) => {
 
 // ---- partners: stores that may stock the line, manufacturers, and the people we send product to ----
 // Private admin data only. It lives in D1 and is never part of the storefront or the public repo.
-const PARTNER_STATUS = { stockist: ['draft', 'sent', 'replied', 'interested', 'ordering', 'passed'], maker: ['researching', 'contacted', 'replied', 'sampling', 'approved', 'not_a_fit'], person: ['to_send', 'sent', 'delivered', 'posted', 'passed'] };
+const PARTNER_STATUS = { stockist: ['draft', 'sent', 'replied', 'interested', 'ordering', 'passed'], maker: ['researching', 'contacted', 'replied', 'sampling', 'approved', 'not_a_fit'], person: ['to_send', 'prospect', 'contacted', 'sent', 'delivered', 'posted', 'passed'] };
 const PARTNER_FIELDS = {
   stockist: ['contact', 'email', 'phone', 'website', 'city', 'country', 'sent_on', 'replied_on', 'follow_up_on', 'notes'],
   maker: ['activity', 'contact', 'email', 'phone', 'website', 'region', 'location', 'makes', 'details', 'moq', 'sample_cost', 'unit_price', 'lead_time', 'contacted_on', 'replied_on', 'follow_up_on', 'notes'],
-  person: ['role', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', 'address', 'location', 'follow_up_on', 'notes']
+  person: ['role', 'content', 'why', 'audience', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', 'address', 'location', 'follow_up_on', 'notes']
 };
 // The dated histories on each entry, and what type each column is.
 const PARTNER_LOGS = {
@@ -495,7 +495,7 @@ function partnerInput(kind, p) {
   const name = clean(p.name, 160) || fail('Add a name.');
   const status = PARTNER_STATUS[kind].includes(p.status) ? p.status : PARTNER_STATUS[kind][0];
   const data = {};
-  for (const f of PARTNER_FIELDS[kind]) data[f] = f === 'notes' || f === 'details' || f === 'makes' || f === 'address' ? multiline(p[f]) : f.endsWith('_on') ? (/^\d{4}-\d{2}-\d{2}$/.test(p[f]) ? p[f] : '') : clean(p[f], 300);
+  for (const f of PARTNER_FIELDS[kind]) data[f] = f === 'notes' || f === 'details' || f === 'makes' || f === 'address' || f === 'content' || f === 'why' ? multiline(p[f]) : f.endsWith('_on') ? (/^\d{4}-\d{2}-\d{2}$/.test(p[f]) ? p[f] : '') : clean(p[f], 300);
   for (const [log, columns] of Object.entries(PARTNER_LOGS[kind])) {
     data[log] = (Array.isArray(p[log]) ? p[log] : []).slice(0, 500).map((row) => Object.fromEntries(Object.entries(columns).map(([c, type]) => [c,
       type === 'date' ? (/^\d{4}-\d{2}-\d{2}$/.test(row[c]) ? row[c] : '') : type === 'int' ? Math.max(0, Math.round(Number(row[c]) || 0)) : type === 'bool' ? !!row[c] : type === 'long' ? multiline(row[c]) : clean(row[c], 500)])));

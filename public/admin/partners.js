@@ -29,12 +29,12 @@ export const LISTS = {
   },
   person: {
     title: 'Models & Influencers', one: 'person', tab: 'people', sort: 'name',
-    status: { to_send: 'To send', sent: 'Sent', delivered: 'Delivered', posted: 'Posted', passed: 'Passed' },
-    pill: { sent: 'shipped', delivered: 'coming_soon', posted: 'paid', passed: 'cancelled' },
-    fields: [['role', 'Model or influencer?', 'select', ['', 'Influencer', 'Model', 'Both']], ['instagram', 'Instagram'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['stylist', 'Stylist'], ['stylist_instagram', 'Stylist Instagram'], ['height', 'Height'], ['size', 'Size'], ['address', 'Mailing address', 'area'], ['location', 'Location'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes', 'area']],
+    status: { prospect: 'To contact', contacted: 'Contacted', to_send: 'To send', sent: 'Sent', delivered: 'Delivered', posted: 'Posted', passed: 'Passed' },
+    pill: { contacted: 'shipped', sent: 'shipped', delivered: 'coming_soon', posted: 'paid', passed: 'cancelled' },
+    fields: [['role', 'Type', 'select', ['', 'Model', 'Influencer', 'Both', 'Stylist', 'Athlete / skater', 'Photographer / film', 'Creative']], ['audience', 'Followers'], ['content', 'What they create', 'area'], ['why', 'Why connect with them', 'area'], ['instagram', 'Instagram'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['stylist', 'Stylist'], ['stylist_instagram', 'Stylist Instagram'], ['height', 'Height'], ['size', 'Size'], ['address', 'Mailing address', 'area'], ['location', 'Location'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes', 'area']],
     logs: [ACTIONS, COMMS, ['sends', 'Product sent', 'Add shipment', [['sent_on', 'Sent', 'date'], ['delivered_on', 'Delivered', 'date'], ['items', 'Items and sizes', 'area'], ['tracking', 'Tracking number'], ['value', 'Value'], ['note', 'Notes (posts, feedback)']], (r) => [r.delivered_on || r.sent_on, r.items, [r.delivered_on ? 'delivered' : r.sent_on ? 'sent' : 'not sent', r.tracking && 'tracking ' + r.tracking].filter(Boolean).join(' · ')]]],
-    sub: (p) => [p.role, p.location, p.size && 'Size ' + p.size].filter(Boolean).join(' · '),
-    csv: ['name', 'status', 'role', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', 'address', 'location', 'shipments', 'follow_up_on', 'notes']
+    sub: (p) => [p.role, p.audience && p.audience + ' followers', p.location, p.size && 'Size ' + p.size].filter(Boolean).join(' · '),
+    csv: ['name', 'status', 'role', 'audience', 'content', 'why', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', 'address', 'location', 'shipments', 'follow_up_on', 'notes']
   }
 };
 export const TAB_KINDS = { stockists: 'stockist', makers: 'maker', people: 'person' };
@@ -48,7 +48,7 @@ const places = (v) => String(v || '').replace(/\(.*?\)/g, '').split('/').map((x)
 const FACETS = {
   stockist: [['country', 'All countries', (p) => places(p.country)], ['city', 'All cities', (p) => places(p.city)]],
   maker: [['region', 'All countries / regions', (p) => places(p.region)], ['activity', 'Active and pending', (p) => [p.activity].filter(Boolean)], ['todo', 'Any next step', (p) => [openActions(p).length ? 'Has open action items' : 'No open action items']]],
-  person: [['role', 'Models and influencers', (p) => [p.role].filter(Boolean)], ['location', 'All locations', (p) => places(p.location)], ['size', 'All sizes', (p) => [p.size].filter(Boolean)]]
+  person: [['role', 'All types', (p) => [p.role].filter(Boolean)], ['location', 'All locations', (p) => places(p.location)], ['size', 'All sizes', (p) => [p.size].filter(Boolean)]]
 };
 // Everything written on an entry, without the field names, so a search for "email" doesn't match every row.
 export const words = (v) => (v && typeof v === 'object' ? Object.values(v).map(words).join(' ') : String(v == null ? '' : v));
@@ -136,7 +136,7 @@ export function partnerView(m, kind, ctx) {
   const lastTalk = (p) => {
     const c = newest(p.comms)[0]; const next = openActions(p)[0]; let text;
     if (c) text = `<b>${esc(when(c.date) || 'No date')}</b> ${esc(c.who)}<div class="muted">${esc(short(c.summary, 130))}</div>`;
-    else if (kind === 'person') text = `<div class="muted">${latest(p, 'delivered_on') ? 'Delivered ' + esc(whenIn(latest(p, 'delivered_on'))) : (p.sends || []).length ? 'Set aside: ' + esc(short(p.sends[0].items, 80)) : 'Nothing noted yet'}</div>`;
+    else if (kind === 'person') text = `<div class="muted">${latest(p, 'delivered_on') ? 'Delivered ' + esc(whenIn(latest(p, 'delivered_on'))) : (p.sends || []).length ? 'Set aside: ' + esc(short(p.sends[0].items, 80)) : p.why ? esc(short(p.why, 130)) : 'Nothing noted yet'}</div>`;
     else if (kind === 'stockist') text = p.sent_on ? `<div class="muted">Emailed ${esc(whenIn(p.sent_on))}, no reply noted</div>${unsend(p)}` : `<div class="muted">Not emailed yet</div><button class="b ghost sm" data-emailed="${p.id}">Mark emailed today</button>`;
     else text = `<div class="muted">${p.contacted_on ? 'Contacted ' + esc(whenIn(p.contacted_on)) + ', no reply noted' : 'Nothing noted yet'}</div>`;
     return text + (next ? `<div class="next">Next: ${esc(short(next.task, 90))}${next.due ? ` <span class="muted">(${esc(whenIn(next.due))})</span>` : ''}</div>` : '');
@@ -221,12 +221,12 @@ function editor(m, kind, L, ctx) {
     return `<section class="card"><div class="head"><h2>${title}${rows.length ? ` <span class="muted">${rows.length}</span>` : ''}</h2><button class="b ghost sm" data-add="${log}">${addLabel}</button></div>
     ${rows.map((r, i) => `<details class="log ${r.done ? 'done' : ''}" data-log="${log}" data-i="${i}" ${r._open ? 'open' : ''}><summary>${summary(log, r, sum)}</summary><div class="grid">${columns.map((c) => field(`data-col="${c[0]}"`, c, r[c[0]])).join('')}</div><button class="linkish late" data-rm>Remove</button></details>`).join('') || ''}</section>`; };
   const facts = [p.contact, p.phone && `<a href="tel:${esc(p.phone.replace(/[^+\d]/g, ''))}">${esc(p.phone)}</a>`, p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`, p.website && `<a href="${esc(link(p.website))}" target="_blank" rel="noopener noreferrer">Website</a>`, p.instagram && `<a href="https://www.instagram.com/${encodeURIComponent(handle(p.instagram))}/" target="_blank" rel="noopener noreferrer">@${esc(handle(p.instagram))}</a>`].map((x, i) => (x && i === 0 ? esc(x) : x)).filter(Boolean);
-  const keys = (kind === 'maker' ? [['activity', 'Right now'], ['moq', 'Minimum order'], ['unit_price', 'Unit price'], ['sample_cost', 'Sample cost'], ['lead_time', 'Lead time']] : kind === 'person' ? [['size', 'Size'], ['height', 'Height'], ['stylist', 'Stylist'], ['address', 'Mailing address']] : [['sent_on', 'Email sent'], ['replied_on', 'They replied']]).concat([['follow_up_on', 'Follow up'], ['notes', 'Notes']]).filter(([k]) => p[k]);
+  const keys = (kind === 'maker' ? [['activity', 'Right now'], ['moq', 'Minimum order'], ['unit_price', 'Unit price'], ['sample_cost', 'Sample cost'], ['lead_time', 'Lead time']] : kind === 'person' ? [['content', 'What they create'], ['why', 'Why connect'], ['size', 'Size'], ['height', 'Height'], ['stylist', 'Stylist'], ['address', 'Mailing address']] : [['sent_on', 'Email sent'], ['replied_on', 'They replied']]).concat([['follow_up_on', 'Follow up'], ['notes', 'Notes']]).filter(([k]) => p[k]);
   m.innerHTML = `<a class="crumb" href="#/${L.tab}">← ${L.title}</a>
   <div class="head"><div><h1>${p.id ? esc(p.name) : 'New ' + L.one}</h1><div class="muted">${esc(short(L.sub(p), 160))}</div></div>
     <div class="row">${p.id ? '<button class="b ghost" id="p-edit">Edit details</button>' : ''}<label class="inline">Status <select id="f-status">${Object.entries(L.status).map(([k, l]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div></div>
   ${facts.length ? `<p class="facts">${facts.join('<i>·</i>')}</p>` : ''}
-  ${keys.length && p.id ? `<dl class="card keys">${keys.map(([k, l]) => `<div${k === 'notes' ? ' class="wide"' : ''}><dt>${l}</dt><dd>${esc(/_on$/.test(k) ? when(p[k]) : p[k])}${k === 'sent_on' ? '<br>' + unsend(p) : ''}</dd></div>`).join('')}</dl>` : ''}
+  ${keys.length && p.id ? `<dl class="card keys">${keys.map(([k, l]) => `<div${['notes', 'content', 'why'].includes(k) ? ' class="wide"' : ''}><dt>${l}</dt><dd>${esc(/_on$/.test(k) ? when(p[k]) : p[k])}${k === 'sent_on' ? '<br>' + unsend(p) : ''}</dd></div>`).join('')}</dl>` : ''}
   <details class="card fold" id="p-details" ${!p.id || state.detailsOpen ? 'open' : ''}><summary><b>${p.id ? 'Edit contact and details' : 'Details'}</b></summary><div class="grid"><div><label>Name<input id="f-name" value="${esc(p.name)}"></label></div>${L.fields.map((f) => field(`id="f-${f[0]}"`, f, p[f[0]])).join('')}</div>
     ${p.id ? '<button class="b warn" id="p-del" style="margin-top:14px">Delete this entry</button>' : ''}</details>
   ${p.id ? `<section class="card quick"><h2>Log an update</h2><textarea id="q-text" placeholder="What happened? e.g. Called them, samples ship Friday" aria-label="What happened"></textarea>
