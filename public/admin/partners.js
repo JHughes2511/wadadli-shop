@@ -1,4 +1,4 @@
-// Stockists and manufacturers: two private lists in the admin portal.
+// Stockists, manufacturers, and models/influencers: private lists in the admin portal.
 const LISTS = {
   stockist: {
     title: 'Stockists', one: 'store',
@@ -23,16 +23,30 @@ const LISTS = {
     ],
     sub: (p) => [p.region, p.makes].filter(Boolean).join(' · '),
     csv: ['name', 'status', 'contact', 'email', 'phone', 'website', 'region', 'location', 'makes', 'details', 'moq', 'sample_cost', 'unit_price', 'lead_time', 'contacted_on', 'replied_on', 'follow_up_on', 'notes']
+  },
+  person: {
+    title: 'Models & Influencers', one: 'person',
+    status: { to_send: 'To send', sent: 'Sent', delivered: 'Delivered', posted: 'Posted', passed: 'Passed' },
+    pill: { sent: 'shipped', delivered: 'coming_soon', posted: 'paid', passed: 'cancelled' },
+    fields: [['role', 'Model or influencer?', 'select', ['', 'Influencer', 'Model', 'Both']], ['instagram', 'Instagram'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['stylist', 'Stylist'], ['stylist_instagram', 'Stylist Instagram'], ['height', 'Height'], ['size', 'Size'], ['address', 'Mailing address', 'area'], ['location', 'Location'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes', 'area']],
+    logs: [['sends', 'Product sent', 'Add shipment', [['sent_on', 'Sent', 'date'], ['delivered_on', 'Delivered', 'date'], ['items', 'Items and sizes', 'area'], ['tracking', 'Tracking number'], ['value', 'Value'], ['note', 'Notes (posts, feedback)']]]],
+    sub: (p) => [p.role, p.location, p.size && 'Size ' + p.size].filter(Boolean).join(' · '),
+    csv: ['name', 'status', 'role', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', 'address', 'location', 'shipments', 'follow_up_on', 'notes']
   }
 };
-const filters = { stockist: { q: '', status: '' }, maker: { q: '', status: '' } };
+const filters = { stockist: { q: '', status: '' }, maker: { q: '', status: '' }, person: { q: '', status: '' } };
+const TAB_KINDS = { stockists: 'stockist', makers: 'maker', people: 'person' };
+const handle = (v) => String(v || '').trim().replace(/^@/, '');
+// The newest value of one column across a person's shipments.
+const latest = (p, k) => (p.sends || []).map((s) => s[k]).filter(Boolean).sort().pop() || '';
+const shipments = (p) => (p.sends || []).map((s) => [s.sent_on, s.delivered_on && 'delivered ' + s.delivered_on, s.items, s.tracking && 'tracking ' + s.tracking, s.value].filter(Boolean).join(', ')).join(' | ');
 const today = () => new Date().toLocaleDateString('en-CA');
 const link = (u) => (/^https?:\/\//i.test(u) ? u : 'https://' + u);
 const due = (p) => p.follow_up_on && p.follow_up_on <= today() && !['passed', 'not_a_fit'].includes(p.status);
 const openActions = (p) => (p.actions || []).filter((a) => !a.done);
 const total = (p) => (p.orders || []).reduce((n, o) => n + o.total_cents, 0);
 
-export const loadPartners = async (api, tab) => (await api('/partners?kind=' + (tab === 'makers' ? 'maker' : 'stockist'))).items;
+export const loadPartners = async (api, tab) => (await api('/partners?kind=' + TAB_KINDS[tab])).items;
 
 export function partnerView(m, kind, ctx) {
   const L = LISTS[kind];
@@ -43,11 +57,12 @@ export function partnerView(m, kind, ctx) {
   const count = (...s) => all.filter((p) => s.includes(p.status)).length;
   const stats = kind === 'stockist'
     ? [[all.length, 'Stores'], [all.filter((p) => p.sent_on).length, 'Emailed'], [all.filter((p) => p.replied_on).length, 'Replied'], [count('ordering'), 'Ordering'], [usd(all.reduce((n, p) => n + total(p), 0)), 'Wholesale orders']]
+    : kind === 'person' ? [[all.length, 'People'], [all.filter((p) => (p.sends || []).length).length, 'Product assigned'], [all.filter((p) => latest(p, 'delivered_on')).length, 'Delivered'], [count('posted'), 'Posted']]
     : [[all.length, 'Manufacturers'], [all.filter((p) => p.contacted_on).length, 'Contacted'], [count('sampling'), 'Sampling'], [count('approved'), 'Approved']];
   const dueList = all.filter(due);
   const row = (p) => `<tr data-id="${p.id}" style="cursor:pointer"><td><b>${esc(p.name)}</b><div class="muted">${esc(L.sub(p))}</div>${p.activity || openActions(p).length ? `<div class="muted">${esc([p.activity, openActions(p).length ? openActions(p).length + ' open action(s)' : ''].filter(Boolean).join(' · '))}</div>` : ''}</td>
-    <td class="hide-sm">${esc(p.contact)}<div class="muted">${esc(p.email)}</div></td>
-    <td class="hide-sm">${esc((kind === 'stockist' ? p.sent_on : p.contacted_on) || '—')}</td><td class="hide-sm">${esc(p.replied_on || '—')}</td>
+    <td class="hide-sm">${esc(kind === 'person' ? (p.instagram ? '@' + handle(p.instagram) : '') : p.contact)}<div class="muted">${esc(p.email)}</div></td>
+    <td class="hide-sm">${esc((kind === 'stockist' ? p.sent_on : kind === 'person' ? latest(p, 'sent_on') : p.contacted_on) || '—')}</td><td class="hide-sm">${esc((kind === 'person' ? latest(p, 'delivered_on') : p.replied_on) || '—')}</td>
     <td><span class="pill ${L.pill[p.status] || ''}">${L.status[p.status]}</span>${due(p) ? ' <span class="pill unmatched">Follow up</span>' : ''}</td></tr>`;
   const shown = () => all.filter((p) => (!f.status || p.status === f.status) && (!f.q || JSON.stringify(p).toLowerCase().includes(f.q.toLowerCase())));
   const todo = kind === 'maker' ? all.flatMap((p) => openActions(p).map((a) => ({ ...a, id: p.id, name: p.name }))).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')) : [];
@@ -57,7 +72,7 @@ export function partnerView(m, kind, ctx) {
   ${todo.length ? `<div class="card"><b>Open action items</b><table>${todo.map((a) => `<tr><td><a href="#" data-id="${a.id}">${esc(a.name)}</a></td><td>${esc(a.task)}</td><td>${esc(a.owner)}</td><td>${esc(a.due)}</td></tr>`).join('')}</table></div>` : ''}
   <div class="filters"><select id="p-st"><option value="">All statuses</option>${Object.entries(L.status).map(([k, l]) => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <div class="search"><input id="p-q" placeholder="Search name, place, notes" value="${esc(f.q)}"></div></div>
-  <div class="card"><table><thead><tr><th>Name</th><th class="hide-sm">Contact</th><th class="hide-sm">${kind === 'stockist' ? 'Sent' : 'Contacted'}</th><th class="hide-sm">Replied</th><th>Status</th></tr></thead><tbody id="p-rows"></tbody></table></div>`;
+  <div class="card"><table><thead><tr><th>Name</th><th class="hide-sm">${kind === 'person' ? 'Instagram' : 'Contact'}</th><th class="hide-sm">${kind === 'maker' ? 'Contacted' : 'Sent'}</th><th class="hide-sm">${kind === 'person' ? 'Delivered' : 'Replied'}</th><th>Status</th></tr></thead><tbody id="p-rows"></tbody></table></div>`;
   const open = (id) => { ctx.state.partner = structuredClone(all.find((p) => p.id === Number(id))); ctx.render(); window.scrollTo(0, 0); };
   const bind = (el) => el.querySelectorAll('[data-id]').forEach((n) => { n.onclick = (e) => { e.preventDefault(); open(n.dataset.id); }; });
   const draw = () => { const body = m.querySelector('#p-rows'); body.innerHTML = shown().map(row).join('') || `<tr><td colspan="5" class="muted">Nothing here yet.</td></tr>`; bind(body); };
@@ -71,10 +86,10 @@ export function partnerView(m, kind, ctx) {
 function download(L, items, usd) {
   // A leading = + - @ would be run as a formula by spreadsheet apps, so those cells get a quote mark.
   const cell = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const rows = items.map((p) => L.csv.map((k) => cell(k === 'status' ? L.status[p.status] : k === 'order_count' ? (p.orders || []).length : k === 'order_total' ? usd(total(p)) : p[k])).join(','));
+  const rows = items.map((p) => L.csv.map((k) => cell(k === 'status' ? L.status[p.status] : k === 'order_count' ? (p.orders || []).length : k === 'order_total' ? usd(total(p)) : k === 'shipments' ? shipments(p) : p[k])).join(','));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + [L.csv.join(','), ...rows].join('\r\n')], { type: 'text/csv' }));
-  a.download = 'wadadli-' + L.title.toLowerCase() + '.csv'; a.click();
+  a.download = 'wadadli-' + L.title.toLowerCase().replace(/[^a-z]+/g, '-') + '.csv'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
@@ -95,7 +110,7 @@ function editor(m, kind, L, ctx) {
   <div class="card" style="margin-top:12px"><div class="grid"><div><label>Name</label><input id="f-name" value="${esc(p.name)}"></div>
     <div><label>Status</label><select id="f-status">${Object.entries(L.status).map(([k, l]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     ${L.fields.map((f) => field(`id="f-${f[0]}"`, f, p[f[0]])).join('')}</div>
-    <div class="row" style="margin-top:8px">${p.website ? `<a href="${esc(link(p.website))}" target="_blank" rel="noopener noreferrer">Open website</a>` : ''}${p.email ? `<a href="mailto:${esc(p.email)}">Email them</a>` : ''}</div></div>
+    <div class="row" style="margin-top:8px">${p.website ? `<a href="${esc(link(p.website))}" target="_blank" rel="noopener noreferrer">Open website</a>` : ''}${p.instagram ? `<a href="https://www.instagram.com/${encodeURIComponent(handle(p.instagram))}/" target="_blank" rel="noopener noreferrer">Open Instagram</a>` : ''}${p.email ? `<a href="mailto:${esc(p.email)}">Email them</a>` : ''}</div></div>
   ${L.logs.map(section).join('')}
   <div class="row" style="margin-top:14px"><button class="b" id="p-save">Save</button>${p.id ? '<button class="b warn" id="p-del">Delete</button>' : ''}</div>`;
   const $ = (s) => m.querySelector(s);

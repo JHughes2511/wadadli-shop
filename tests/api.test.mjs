@@ -162,6 +162,11 @@ test('stockists and manufacturers are private and can be managed in admin', asyn
   assert.equal(saved.actions[0].task, 'Confirm fabric');
   assert.equal(saved.pricing[0].price, 'JPY 30000');
   assert.equal(saved.samples.length, 0);
+  await call('POST', '/admin/partners', { kind: 'person', item: { name: 'Sam', address: '1 Main St\nApt 2', sends: [{ sent_on: '2026-03-06', items: 'Tee M', tracking: '123' }] } });
+  const person = (await call('GET', '/admin/partners?kind=person')).body.items[0];
+  assert.equal(person.status, 'to_send');
+  assert.equal(person.address, '1 Main St\nApt 2');
+  assert.equal(person.sends[0].tracking, '123');
   assert.equal((await call('GET', '/admin/partners?kind=toString')).status, 400);
   assert.equal((await call('DELETE', '/admin/partners/' + list[0].id)).status, 200);
 });

@@ -39,7 +39,7 @@ async function boot() {
 function render() {
   if (!state.authed) return renderLogin();
   const s = state.summary || {};
-  const tabs = [['home', 'Home'], ['orders', 'Orders', s.to_ship], ['payments', 'Payments', s.unmatched], ['products', 'Products'], ['stockists', 'Stockists'], ['makers', 'Manufacturers'], ['content', 'Diary & community'], ['customers', 'Customers'], ['settings', 'Settings']];
+  const tabs = [['home', 'Home'], ['orders', 'Orders', s.to_ship], ['payments', 'Payments', s.unmatched], ['products', 'Products'], ['stockists', 'Stockists'], ['makers', 'Manufacturers'], ['people', 'Models & Influencers'], ['content', 'Diary & community'], ['customers', 'Customers'], ['settings', 'Settings']];
   app.innerHTML = `<header><img src="/img/brand/logo-white.png" alt="Wadadli"><span>Admin</span><span class="sp"></span><a href="/" target="_blank" style="color:#fff;font-size:13px">View shop</a><button class="b ghost" id="out" style="padding:5px 10px">Sign out</button></header>
   <nav>${tabs.map(([k, l, n]) => `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${l}${n ? `<span class="badge">${n}</span>` : ''}</button>`).join('')}</nav>
   <main id="main"></main>`;
@@ -58,7 +58,7 @@ async function load(tab) {
     if (tab === 'orders') state.orders = (await api('/orders?status=' + (state.oFilter === 'open' ? 'all' : state.oFilter) + '&q=' + encodeURIComponent(state.oQuery))).orders;
     if (tab === 'payments') state.payments = (await api('/payments')).payments;
     if (tab === 'products') state.products = (await api('/products')).products;
-    if (tab === 'stockists' || tab === 'makers') state.partners = await loadPartners(api, tab);
+    if (tab === 'stockists' || tab === 'makers' || tab === 'people') state.partners = await loadPartners(api, tab);
     if (tab === 'content') state.content = (await api('/content')).items;
     if (tab === 'customers') { state.customers = (await api('/customers?q=' + encodeURIComponent(state.cQuery))).customers; state.notify = (await api('/notify')).requests; }
     if (tab === 'settings' || tab === 'home') state.settings = await api('/settings');
@@ -67,7 +67,7 @@ async function load(tab) {
 }
 function view() {
   const m = $('#main');
-  ({ home: vHome, orders: vOrders, payments: vPayments, products: vProducts, content: vContent, stockists: (el) => partnerView(el, 'stockist', ctx), makers: (el) => partnerView(el, 'maker', ctx), customers: vCustomers, settings: vSettings })[state.tab](m);
+  ({ home: vHome, orders: vOrders, payments: vPayments, products: vProducts, content: vContent, stockists: (el) => partnerView(el, 'stockist', ctx), makers: (el) => partnerView(el, 'maker', ctx), people: (el) => partnerView(el, 'person', ctx), customers: vCustomers, settings: vSettings })[state.tab](m);
 }
 
 // ---------------- home ----------------
