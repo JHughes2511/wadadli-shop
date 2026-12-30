@@ -450,7 +450,18 @@ on('DELETE', '/admin/content/:id', async ({ db, params }) => {
 const PARTNER_STATUS = { stockist: ['draft', 'sent', 'replied', 'interested', 'ordering', 'passed'], maker: ['researching', 'contacted', 'replied', 'sampling', 'approved', 'not_a_fit'] };
 const PARTNER_FIELDS = {
   stockist: ['contact', 'email', 'phone', 'website', 'city', 'country', 'sent_on', 'replied_on', 'follow_up_on', 'notes'],
-  maker: ['contact', 'email', 'phone', 'website', 'region', 'location', 'makes', 'details', 'moq', 'sample_cost', 'unit_price', 'lead_time', 'contacted_on', 'replied_on', 'follow_up_on', 'notes']
+  maker: ['activity', 'contact', 'email', 'phone', 'website', 'region', 'location', 'makes', 'details', 'moq', 'sample_cost', 'unit_price', 'lead_time', 'contacted_on', 'replied_on', 'follow_up_on', 'notes']
+};
+// The dated histories on each entry, and what type each column is.
+const PARTNER_LOGS = {
+  stockist: { orders: { date: 'date', items: 'text', qty: 'int', total_cents: 'int', paid: 'bool' } },
+  maker: {
+    actions: { task: 'text', owner: 'text', due: 'date', done: 'bool' },
+    samples: { date: 'date', item: 'text', stage: 'text', cost: 'text', note: 'long' },
+    pricing: { product: 'text', price: 'text', moq: 'text', note: 'text' },
+    orders: { date: 'date', items: 'text', qty: 'int', cost: 'text', stage: 'text', paid: 'bool' },
+    comms: { date: 'date', who: 'text', summary: 'long' }
+  }
 };
 const multiline = (v) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, 4000);
 async function partnersTable(db) {
@@ -463,7 +474,10 @@ function partnerInput(kind, p) {
   const status = PARTNER_STATUS[kind].includes(p.status) ? p.status : PARTNER_STATUS[kind][0];
   const data = {};
   for (const f of PARTNER_FIELDS[kind]) data[f] = f === 'notes' || f === 'details' || f === 'makes' ? multiline(p[f]) : f.endsWith('_on') ? (/^\d{4}-\d{2}-\d{2}$/.test(p[f]) ? p[f] : '') : clean(p[f], 300);
-  if (kind === 'stockist') data.orders = (Array.isArray(p.orders) ? p.orders : []).slice(0, 500).map((o) => ({ date: /^\d{4}-\d{2}-\d{2}$/.test(o.date) ? o.date : '', items: clean(o.items, 500), qty: Math.max(0, Math.round(Number(o.qty) || 0)), total_cents: Math.max(0, Math.round(Number(o.total_cents) || 0)), paid: !!o.paid }));
+  for (const [log, columns] of Object.entries(PARTNER_LOGS[kind])) {
+    data[log] = (Array.isArray(p[log]) ? p[log] : []).slice(0, 500).map((row) => Object.fromEntries(Object.entries(columns).map(([c, type]) => [c,
+      type === 'date' ? (/^\d{4}-\d{2}-\d{2}$/.test(row[c]) ? row[c] : '') : type === 'int' ? Math.max(0, Math.round(Number(row[c]) || 0)) : type === 'bool' ? !!row[c] : type === 'long' ? multiline(row[c]) : clean(row[c], 500)])));
+  }
   return { name, status, data: JSON.stringify(data) };
 }
 on('GET', '/admin/partners', async ({ db, url }) => {

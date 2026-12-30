@@ -156,7 +156,12 @@ test('stockists and manufacturers are private and can be managed in admin', asyn
   assert.equal(list[0].orders[0].total_cents, 37000);
   assert.equal(list[0].notes, 'line 1\nline 2');
   assert.equal((await call('POST', '/admin/partners', { kind: 'maker', item: { name: 'Mill B', region: 'Japan', makes: 'Denim' } })).status, 200);
-  assert.equal((await call('GET', '/admin/partners?kind=maker')).body.items.length, 1);
+  const maker = (await call('GET', '/admin/partners?kind=maker')).body.items[0];
+  await call('POST', '/admin/partners', { kind: 'maker', item: { ...maker, actions: [{ task: 'Confirm fabric', done: false, due: '2027-01-02' }], pricing: [{ product: 'Jacket', price: 'JPY 30000' }], comms: [{ date: '2026-12-01', summary: 'Sent tech pack' }] } });
+  const saved = (await call('GET', '/admin/partners?kind=maker')).body.items[0];
+  assert.equal(saved.actions[0].task, 'Confirm fabric');
+  assert.equal(saved.pricing[0].price, 'JPY 30000');
+  assert.equal(saved.samples.length, 0);
   assert.equal((await call('GET', '/admin/partners?kind=toString')).status, 400);
   assert.equal((await call('DELETE', '/admin/partners/' + list[0].id)).status, 200);
 });
