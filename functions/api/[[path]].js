@@ -306,7 +306,7 @@ on('PUT', '/admin/products/:key', async ({ db, params, body }) => {
     ON CONFLICT(key) DO UPDATE SET name=excluded.name, price_cents=excluded.price_cents, status=excluded.status, cat=excluded.cat, fit=excluded.fit, swap=excluded.swap,
     sizes=excluded.sizes, sold_sizes=excluded.sold_sizes, eyebrow=excluded.eyebrow, description=excluded.description, details=excluded.details, images=excluded.images,
     weight_oz=excluded.weight_oz, sort=excluded.sort, updated_at=excluded.updated_at`)
-    .bind(key, clean(p.name, 120) || key, Math.max(0, Math.round(Number(p.price_cents) || 0)), status, clean(p.cat || 'tees', 30), ['over', 'reg'].includes(p.fit) ? p.fit : '', p.swap ? 1 : 0,
+    .bind(key, clean(p.name, 120) || key, Math.max(0, Math.round(Number(p.price_cents) || 0)), status, clean(p.cat || 'tees', 30), ['over', 'reg', 'loose'].includes(p.fit) ? p.fit : '', p.swap ? 1 : 0,
       arr(p.sizes), arr(p.sold_sizes), clean(p.eyebrow || 'Wadadli Studio New York', 120), arr(p.desc), arr(p.details), JSON.stringify(imgs), Math.max(1, Math.round(Number(p.weight_oz) || 10)), Math.round(Number(p.sort) || 0)).run();
   const row = await db.prepare('SELECT * FROM products WHERE key = ?').bind(key).first();
   return json({ product: productRow(row) });
@@ -481,7 +481,7 @@ const PARTNER_LOGS = {
     actions: { task: 'text', owner: 'text', due: 'date', done: 'bool' },
     samples: { date: 'date', item: 'text', stage: 'text', cost: 'text', note: 'long' },
     pricing: { product: 'text', price: 'text', moq: 'text', note: 'text' },
-    orders: { date: 'date', items: 'text', qty: 'int', cost: 'text', stage: 'text', paid: 'bool' },
+    orders: { date: 'date', type: 'text', number: 'text', items: 'long', qty: 'int', cost: 'text', stage: 'text', paid: 'bool', note: 'text' },
     comms: { date: 'date', who: 'text', summary: 'long' }
   }
 };

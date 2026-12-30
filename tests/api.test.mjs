@@ -157,7 +157,7 @@ test('stockists and manufacturers are private and can be managed in admin', asyn
   assert.equal(list[0].notes, 'line 1\nline 2');
   assert.equal((await call('POST', '/admin/partners', { kind: 'maker', item: { name: 'Mill B', region: 'Japan', makes: 'Denim' } })).status, 200);
   const maker = (await call('GET', '/admin/partners?kind=maker')).body.items[0];
-  await call('POST', '/admin/partners', { kind: 'maker', item: { ...maker, actions: [{ task: 'Confirm fabric', done: false, due: '2027-01-02' }], pricing: [{ product: 'Jacket', price: 'JPY 30000' }], comms: [{ date: '2026-12-01', summary: 'Sent tech pack' }] } });
+  await call('POST', '/admin/partners', { kind: 'maker', item: { ...maker, actions: [{ task: 'Confirm fabric', done: false, due: '2027-01-02' }], pricing: [{ product: 'Jacket', price: 'JPY 30000' }], orders: [{ date: '2026-07-31', type: 'Production', number: '91010', items: '7 x Hoodie, Olive (M 2, L 4, XXL 1)\n7 x Hoodie, White (M 2, L 4, XL 1)', qty: 14, cost: '€634.40' }], comms: [{ date: '2026-12-01', summary: 'Sent tech pack' }] } });
   const saved = (await call('GET', '/admin/partners?kind=maker')).body.items[0];
   assert.equal(saved.actions[0].task, 'Confirm fabric');
   assert.equal(saved.pricing[0].price, 'JPY 30000');

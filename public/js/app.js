@@ -320,7 +320,7 @@ export class App extends DCLogic {
     const p = list[Math.min(st.sel, list.length - 1)];
     const disabled = !p || p.status !== 'active';
     const idx = Math.min(st.img || 0, p.imgs.length - 1);
-    const chart = p.fit === 'over' ? '/img/brand/size-oversized.jpg' : (p.fit === 'reg' ? '/img/brand/size-regular.jpg' : '');
+    const chart = { over: '/img/brand/size-oversized.jpg', reg: '/img/brand/size-regular.jpg', loose: '/img/brand/size-jeans.jpg' }[p.fit] || '';
     const soldSizes = p.sold_sizes || [];
     const needSize = p.sizes.length > 1 && !st.size;
     const go = (d) => this.setState({ img: (idx + d + p.imgs.length) % p.imgs.length });
@@ -329,7 +329,7 @@ export class App extends DCLogic {
     const mainLabel = isSold(p) ? 'Sold out' : (isSoon(p) ? 'Coming soon' : (needSize ? 'Select a size' : 'Add to cart'));
     let tabParas = [], tabBullets = [], tabChart = '';
     if (st.ptab === 'desc') { tabParas = p.desc; tabBullets = p.details; }
-    if (st.ptab === 'fit') { tabParas = chart ? [p.fit === 'over' ? 'Oversized and boxy fit.' : 'Regular fit.'] : ['See the product description for specific sizing information.']; tabChart = chart; }
+    if (st.ptab === 'fit') { tabParas = chart ? [{ over: 'Oversized and boxy fit.', loose: 'Loose fit with a mid waist and wide leg. Measurements are taken flat. Size 36 measurements are coming soon.' }[p.fit] || 'Regular fit.'] : ['See the product description for specific sizing information.']; tabChart = chart; }
     if (st.ptab === 'ship') tabParas = c.policy || [];
     let related = list.filter((x) => x !== p && x.cat === p.cat);
     related = related.concat(list.filter((x) => x !== p && x.cat !== p.cat && x.status === 'active')).slice(0, 4);

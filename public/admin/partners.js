@@ -5,6 +5,8 @@ const COMMS = ['comms', 'Discussion history', 'Add note', [['date', 'Date', 'dat
 const ACTIONS = ['actions', 'Action items', 'Add action', [['task', 'What needs doing'], ['owner', 'Who'], ['due', 'Due', 'date'], ['done', 'Done', 'check']], (r) => [r.done ? 'Done' : r.due ? 'Due ' + whenIn(r.due) : 'No date', r.task, r.owner]];
 // Sizes kept for each model or influencer.
 const SIZES = [['jacket_size', 'Jacket size'], ['shirt_size', 'Shirt size'], ['hoodie_size', 'Hoodie size'], ['sweater_size', 'Sweater size'], ['jeans_size', 'Jeans size (e.g. 32x32)'], ['trousers_size', 'Trousers size (e.g. 32x32)'], ['shoe_size', 'Shoe size (e.g. US 10)']];
+// What an order with a manufacturer was for.
+const ORDER_TYPES = ['Production', 'Sample', 'Labels / trims'];
 export const LISTS = {
   stockist: {
     title: 'Stockists', one: 'store', tab: 'stockists', sort: 'next',
@@ -22,7 +24,7 @@ export const LISTS = {
       ACTIONS, COMMS,
       ['samples', 'Sampling', 'Add sample step', [['date', 'Date', 'date'], ['item', 'Item'], ['stage', 'Stage', 'select', ['Requested', 'Tech pack sent', 'Quoted', 'Sample paid', 'In production', 'Shipped to us', 'Received', 'Revisions', 'Approved', 'Dropped']], ['cost', 'Cost (with currency)'], ['note', 'Notes', 'area']], (r) => [r.date, [r.item, r.note].filter(Boolean).join(': '), [r.stage, r.cost].filter(Boolean).join(' · ')]],
       ['pricing', 'Product pricing', 'Add price', [['product', 'Product'], ['price', 'Unit price (with currency)'], ['moq', 'Minimum quantity'], ['note', 'Notes']], (r) => ['', r.product, [r.price, r.moq && 'min ' + r.moq].filter(Boolean).join(' · ')]],
-      ['orders', 'Past orders', 'Add order', [['date', 'Date', 'date'], ['items', 'Items'], ['qty', 'Quantity', 'number'], ['cost', 'Total cost (with currency)'], ['stage', 'Stage', 'select', ['Ordered', 'In production', 'Shipped', 'Received', 'Cancelled']], ['paid', 'Paid', 'check']], (r) => [r.date, r.items, [r.stage, r.cost, r.paid ? 'paid' : 'not paid'].filter(Boolean).join(' · ')]]
+      ['orders', 'Past orders', 'Add order', [['date', 'Date', 'date'], ['type', 'Production or sample?', 'select', ORDER_TYPES], ['number', 'Order number'], ['qty', 'Total pieces', 'number'], ['cost', 'Total cost (with currency)'], ['stage', 'Stage', 'select', ['Ordered', 'In production', 'Shipped', 'Received', 'Cancelled']], ['items', 'Items, one per line, like: 25 x Ginger T-Shirt (S 8, M 12, L 5)', 'area'], ['note', 'Notes'], ['paid', 'Paid', 'check']], (r) => [r.date, [r.items, r.note].filter(Boolean).join('\n'), [r.type, r.number && '#' + r.number, r.qty && r.qty + (r.qty === 1 ? ' piece' : ' pieces'), r.stage, r.cost, r.paid ? 'paid' : 'not paid'].filter(Boolean).join(' · ')]]
     ],
     sub: (p) => [p.region, p.makes].filter(Boolean).join(' · '),
     csv: ['name', 'status', 'contact', 'email', 'phone', 'website', 'region', 'location', 'makes', 'details', 'moq', 'sample_cost', 'unit_price', 'lead_time', 'contacted_on', 'replied_on', 'follow_up_on', 'notes']
@@ -48,7 +50,7 @@ const places = (v) => String(v || '').replace(/\(.*?\)/g, '').split('/').map((x)
 // The extra drop-downs on each list: [key, label, values an entry has].
 const FACETS = {
   stockist: [['country', 'All countries', (p) => places(p.country)], ['city', 'All cities', (p) => places(p.city)]],
-  maker: [['region', 'All countries / regions', (p) => places(p.region)], ['activity', 'Active and pending', (p) => [p.activity].filter(Boolean)], ['todo', 'Any next step', (p) => [openActions(p).length ? 'Has open action items' : 'No open action items']]],
+  maker: [['region', 'All countries / regions', (p) => places(p.region)], ['made', 'Any order history', (p) => [(p.orders || []).length ? 'Ordered from before' : 'No orders yet']], ['activity', 'Active and pending', (p) => [p.activity].filter(Boolean)], ['todo', 'Any next step', (p) => [openActions(p).length ? 'Has open action items' : 'No open action items']]],
   person: [['role', 'All types', (p) => [p.role].filter(Boolean)], ['sport', 'All sports', (p) => String(p.sport || '').split('/').map((x) => x.trim()).filter(Boolean)], ['location', 'All locations', (p) => places(p.location)], ['size', 'All sizes', (p) => [p.size].filter(Boolean)]]
 };
 // Everything written on an entry, without the field names, so a search for "email" doesn't match every row.
@@ -147,10 +149,68 @@ function bindStars(el, ctx, after) {
   }; });
 }
 
+// ---------------- what we've made ----------------
+// Each order line reads "25 x Ginger T-Shirt (S 8, M 12, L 5)". The same item from the same manufacturer is added up.
+export function madeItems(makers) {
+  const items = new Map();
+  for (const p of makers) {
+    const orders = (p.orders || []).filter((o) => o.stage !== 'Cancelled');
+    // With no orders on file, samples that arrived still count.
+    const arrived = orders.length ? [] : (p.samples || []).filter((s) => ['Received', 'Approved'].includes(s.stage)).map((s) => ({ date: s.date, type: 'Sample', items: s.item, cost: s.cost }));
+    for (const o of [...orders, ...arrived]) {
+      const lines = String(o.items || '').split('\n').map((x) => x.trim()).filter(Boolean);
+      for (const text of lines) {
+        const [, n, name, sizes] = text.match(/^(\d+)\s*x\s+(.+?)(?:\s*\(([^()]*)\))?$/i) || [, lines.length === 1 ? o.qty : 0, text, ''];
+        const type = o.type || 'Type not set'; const key = [p.id, type, name.toLowerCase()].join('|');
+        const it = items.get(key) || { p, name, type, pieces: 0, sizes: new Map(), orders: [] };
+        it.pieces += Number(n) || 0;
+        for (const s of (sizes || '').split(',')) { const [, size, q] = s.trim().match(/^(.+?)\s+(\d+)$/) || []; if (size) it.sizes.set(size, (it.sizes.get(size) || 0) + Number(q)); }
+        it.orders.push(o); items.set(key, it);
+      }
+    }
+  }
+  return [...items.values()].map((it) => ({ ...it, last: it.orders.map((o) => o.date || '').sort().pop() || '' })).sort((a, b) => b.last.localeCompare(a.last) || a.name.localeCompare(b.name));
+}
+const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const sizeList = (sizes) => [...sizes].sort(([a], [b]) => (SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b)) || a.localeCompare(b, 'en', { numeric: true })).map(([s, n]) => s + ' × ' + n).join(', ');
+const makerTabs = (on, n) => `<div class="chips views"><a href="#/makers" class="${on === 'list' ? 'on' : ''}" ${on === 'list' ? 'aria-current="page"' : ''}>Manufacturers</a><a href="#/makers/made" class="${on === 'made' ? 'on' : ''}" ${on === 'made' ? 'aria-current="page"' : ''}>What we’ve made <span>${n}</span></a></div>`;
+const madeFilter = { q: '', type: '', maker: '' };
+function madeView(m, ctx) {
+  const all = madeItems(ctx.state.partners.filter((p) => p.kind === 'maker')); const f = madeFilter;
+  const makers = [...new Map(all.map((it) => [String(it.p.id), it.p.name]))].sort((a, b) => a[1].localeCompare(b[1]));
+  m.innerHTML = `<div class="head"><h1>Manufacturers</h1></div>${makerTabs('made', all.length)}
+  <div class="filters"><div class="search"><input id="w-q" type="search" placeholder="Search item, color, size, order # or manufacturer" value="${esc(f.q)}" aria-label="Search what we’ve made"></div>
+    <select id="w-maker" aria-label="Manufacturer"><option value="">All manufacturers</option>${makers.map(([id, n]) => `<option value="${id}" ${f.maker === id ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+  <div id="p-chips"></div><p class="muted" id="w-count" aria-live="polite"></p>
+  <div class="card list"><table><thead><tr><th>Item</th><th>Manufacturer</th><th>Orders</th><th>Pieces</th></tr></thead><tbody id="w-rows"></tbody></table></div>`;
+  const $ = (s) => m.querySelector(s);
+  const hit = (it, anyType) => {
+    const text = [it.name, it.type, it.p.name, it.p.region, ...it.sizes.keys(), ...it.orders.flatMap((o) => [o.number, o.date, o.note])].join(' ').toLowerCase();
+    return (anyType || !f.type || it.type === f.type) && (!f.maker || String(it.p.id) === f.maker) && f.q.toLowerCase().split(/\s+/).every((w) => text.includes(w));
+  };
+  const draw = () => {
+    const list = all.filter((it) => hit(it)); const pool = all.filter((it) => hit(it, true)); const types = [...new Set([...ORDER_TYPES, ...all.map((it) => it.type)])];
+    $('#p-chips').innerHTML = chips('type', [['', 'All', pool.length], ...types.map((t) => [t, t, pool.filter((it) => it.type === t).length]).filter(([t, , n]) => n || f.type === t)], f.type);
+    m.querySelectorAll('[data-type]').forEach((b) => { b.onclick = () => { f.type = b.dataset.type; draw(); }; });
+    const pieces = list.filter((it) => it.type === 'Production').reduce((n, it) => n + it.pieces, 0);
+    $('#w-count').innerHTML = `${list.length} ${list.length === 1 ? 'item' : 'items'}${pieces ? ` · ${pieces} pieces produced` : ''}${f.q || f.type || f.maker ? ' · <button class="linkish" id="w-clear">Clear filters</button>' : ''}`;
+    if ($('#w-clear')) $('#w-clear').onclick = () => { Object.assign(f, { q: '', type: '', maker: '' }); ctx.render(); };
+    $('#w-rows').innerHTML = list.map((it) => `<tr data-id="${it.p.id}"><td><b>${esc(it.name)}</b>${it.sizes.size ? `<div class="muted">${esc(sizeList(it.sizes))}</div>` : ''}</td>
+      <td><a href="${entryLink(it.p)}">${esc(it.p.name)}</a></td>
+      <td class="wide">${newest(it.orders).map((o) => `<div>${esc(o.date ? when(o.date) : 'No date')} <span class="muted">${esc([o.number && '#' + o.number, o.stage].filter(Boolean).join(' · '))}</span></div>`).join('')}</td>
+      <td>${it.pieces ? `<b>${it.pieces}</b> ` : ''}<span class="pill tone ${{ Production: 'green', Sample: 'purple' }[it.type] || 'grey'}">${esc(it.type)}</span></td></tr>`).join('') || `<tr><td colspan="4" class="muted">${all.length ? 'Nothing matches. Try fewer words.' : 'Nothing here yet. Add orders on a manufacturer’s page.'}</td></tr>`;
+    m.querySelectorAll('#w-rows [data-id]').forEach((n) => { n.onclick = (e) => { if (!e.target.closest('a,button')) location.hash = '#/makers/' + n.dataset.id; }; });
+  };
+  draw();
+  $('#w-q').oninput = (e) => { f.q = e.target.value; draw(); };
+  $('#w-maker').onchange = (e) => { f.maker = e.target.value; draw(); };
+}
+
 // ---------------- a list ----------------
 export function partnerView(m, kind, ctx) {
   const L = LISTS[kind];
   if (ctx.state.partner) return editor(m, kind, L, ctx);
+  if (kind === 'maker' && ctx.state.entry === 'made') return madeView(m, ctx);
   const all = ctx.state.partners.filter((p) => p.kind === kind);
   const f = filters[kind]; f.q ||= ''; f.status ||= ''; f.sort ||= L.sort;
   // The date that matters most: something due today, else the earliest.
@@ -163,7 +223,7 @@ export function partnerView(m, kind, ctx) {
     else text = `<div class="muted">${p.contacted_on ? 'Contacted ' + esc(whenIn(p.contacted_on)) + ', no reply noted' : 'Nothing noted yet'}</div>`;
     return text + (next ? `<div class="next">Next: ${esc(short(next.task, 90))}${next.due ? ` <span class="muted">(${esc(whenIn(next.due))})</span>` : ''}</div>` : '');
   };
-  const row = (p) => `<tr data-id="${p.id}"><td>${star(p)}<a href="${entryLink(p)}"><b>${esc(p.name)}</b></a><div class="muted">${esc(short(L.sub(p), 90))}</div>${kind === 'person' && p.instagram ? `<a class="ig only-sm" href="https://www.instagram.com/${encodeURIComponent(handle(p.instagram))}/" target="_blank" rel="noopener noreferrer">@${esc(handle(p.instagram))}</a>` : ''}${p.activity ? `<div class="muted">${esc(p.activity)}</div>` : ''}</td>
+  const row = (p) => `<tr data-id="${p.id}"><td>${star(p)}<a href="${entryLink(p)}"><b>${esc(p.name)}</b></a><div class="muted">${esc(short(L.sub(p), 90))}</div>${kind === 'person' && p.instagram ? `<a class="ig only-sm" href="https://www.instagram.com/${encodeURIComponent(handle(p.instagram))}/" target="_blank" rel="noopener noreferrer">@${esc(handle(p.instagram))}</a>` : ''}${p.activity ? `<div class="muted">${esc(p.activity)}</div>` : ''}${kind === 'maker' && (p.orders || []).length ? `<div class="madeof">Ordered: ${esc(short([...new Set(madeItems([p]).filter((x) => x.type !== 'Labels / trims').map((x) => x.name))].join(', '), 110))}</div>` : ''}</td>
     <td class="hide-sm">${kind === 'person' ? (p.instagram ? `<a class="ig" href="https://www.instagram.com/${encodeURIComponent(handle(p.instagram))}/" target="_blank" rel="noopener noreferrer" title="Open on Instagram">@${esc(handle(p.instagram))}</a>` : '') : esc(p.contact)}<div class="muted">${esc(p.email)}</div></td>
     ${kind === 'person' ? `<td class="wide text" data-label="What they create">${esc(p.content)}</td><td class="wide text" data-label="Why connect">${esc(p.why)}</td>` : ''}
     <td class="wide">${lastTalk(p)}</td>
@@ -180,7 +240,7 @@ export function partnerView(m, kind, ctx) {
   const todo = todoList(all); const late = todo.filter((t) => t.due && daysAway(t.due) <= 0).length;
   const orders = kind === 'stockist' ? all.reduce((n, p) => n + total(p), 0) : 0;
   m.innerHTML = `<div class="head"><h1>${L.title}</h1><div class="row"><button class="b ghost" id="p-csv">Download list</button><button class="b" id="p-new">Add ${L.one}</button></div></div>
-  <div id="p-chips"></div>
+  ${kind === 'maker' ? makerTabs('list', madeItems(all).length) : ''}<div id="p-chips"></div>
   <div class="filters"><div class="search"><input id="p-q" type="search" placeholder="Search name, place or any key word" value="${esc(f.q)}" aria-label="Search ${L.title}"></div>
     ${facets.map((x) => `<select data-facet="${x.key}" aria-label="${x.label}"><option value="">${x.label}</option>${x.values.map((v) => `<option value="${esc(v)}" ${f[x.key] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`).join('')}
     <select id="p-contacted" aria-label="Last contact"><option value="">Any last contact</option>${Object.entries(CONTACTED).map(([k, [l]]) => `<option value="${k}" ${f.contacted === k ? 'selected' : ''}>${k === 'never' ? l : 'Contact: ' + l.toLowerCase()}</option>`).join('')}</select>
@@ -249,8 +309,8 @@ function editor(m, kind, L, ctx) {
   const field = (attr, [, label, type, options], value) => `<div${type === 'area' ? ' style="grid-column:1/-1"' : ''}><label>${label}${control(attr, type, value, options)}</label></div>`;
   const line = (r, sum) => { const [d, main, side] = sum(r); return `<span class="d">${/^\d{4}-/.test(d || '') ? esc(when(d)) : esc(d || '')}</span><span class="t">${esc(main) || '<i>Empty. Click to fill in.</i>'}</span><span class="s">${esc(side || '')}</span>`; };
   const summary = (log, r, sum) => { if (log === 'actions' && r.task) return `<span class="d tick"><input type="checkbox" data-done="${p.id}" data-task="${esc(r.task)}" data-due="${esc(r.due || '')}" ${r.done ? 'checked' : ''} aria-label="Done: ${esc(r.task)}"><span class="${!r.done && r.due && daysAway(r.due) < 0 ? 'late' : ''}">${esc(sum(r)[0])}</span></span>${line(r, sum).replace(/^<span class="d">.*?<\/span>/, '')}`; if (log !== 'comms') return line(r, sum); return `<span class="d">${esc(when(r.date) || 'No date')}</span><span class="t">${r.who ? `<b>${esc(r.who)}</b> ` : ''}${esc(r.summary) || (r.who ? '' : '<i>Empty. Click to fill in.</i>')}</span><span class="s"></span>`; };
-  const section = ([log, title, addLabel, columns, sum]) => { const rows = p[log] || [];
-    return `<section class="card"><div class="head"><h2>${title}${rows.length ? ` <span class="muted">${rows.length}</span>` : ''}</h2><button class="b ghost sm" data-add="${log}">${addLabel}</button></div>
+  const section = ([log, title, addLabel, columns, sum]) => { const rows = p[log] || []; const made = kind === 'maker' && log === 'orders' && rows.length;
+    return `<section class="card"><div class="head"><h2>${title}${rows.length ? ` <span class="muted">${rows.length}</span>` : ''}</h2><button class="b ghost sm" data-add="${log}">${addLabel}</button></div>${made ? '<p class="muted" style="margin:0 0 6px"><a href="#/makers/made">Search everything we’ve made</a></p>' : ''}
     ${rows.map((r, i) => `<details class="log ${r.done ? 'done' : ''}" data-log="${log}" data-i="${i}" ${r._open ? 'open' : ''}><summary>${summary(log, r, sum)}</summary><div class="grid">${columns.map((c) => field(`data-col="${c[0]}"`, c, r[c[0]])).join('')}</div><button class="linkish late" data-rm>Remove</button></details>`).join('') || ''}</section>`; };
   const facts = [p.contact, p.phone && `<a href="tel:${esc(p.phone.replace(/[^+\d]/g, ''))}">${esc(p.phone)}</a>`, p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`, p.website && `<a href="${esc(link(p.website))}" target="_blank" rel="noopener noreferrer">Website</a>`, p.instagram && `<a href="https://www.instagram.com/${encodeURIComponent(handle(p.instagram))}/" target="_blank" rel="noopener noreferrer">@${esc(handle(p.instagram))}</a>`].map((x, i) => (x && i === 0 ? esc(x) : x)).filter(Boolean);
   const keys = (kind === 'maker' ? [['activity', 'Right now'], ['moq', 'Minimum order'], ['unit_price', 'Unit price'], ['sample_cost', 'Sample cost'], ['lead_time', 'Lead time']] : kind === 'person' ? [['audience_on', 'Followers checked'], ['content', 'What they create'], ['why', 'Why connect'], ['height', 'Height'], ['size', 'Usual size'], ...SIZES.map(([k, l]) => [k, l.replace(/ \(.*/, '')]), ['stylist', 'Stylist'], ['address', 'Mailing address']] : [['sent_on', 'Email sent'], ['replied_on', 'They replied']]).concat([['follow_up_on', 'Follow up'], ['notes', 'Notes']]).filter(([k]) => p[k]);

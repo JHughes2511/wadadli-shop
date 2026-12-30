@@ -129,7 +129,7 @@ async function load() {
   if (now === seen && $('#main').innerHTML && (!state.entry || state.partner || state.editing)) return;
   seen = now;
   openFromAddress();
-  if (!bad && state.entry && ((TAB_KINDS[tab] && !state.partner) || (tab === 'products' && !state.editing))) { toast('That entry is not on the list any more.'); location.replace('#/' + tab); return; }
+  if (!bad && state.entry && ((TAB_KINDS[tab] && !state.partner && state.entry !== 'made') || (tab === 'products' && !state.editing))) { toast('That entry is not on the list any more.'); location.replace('#/' + tab); return; }
   render();
 }
 // Every open order, plus the latest 200 of any kind.
@@ -343,7 +343,7 @@ function vProductEdit(m) {
       <div><label>Price ($)</label><input id="f-price" inputmode="decimal" value="${p.price_cents ? (p.price_cents / 100).toFixed(2) : ''}"></div>
       <div><label>Status</label><select id="f-status">${opt(Object.entries(PSTATUS), p.status)}</select></div>
       <div><label>Category</label><select id="f-cat">${opt(CATS.map((c) => [c, c]), p.cat)}</select></div>
-      <div><label>Size chart</label><select id="f-fit">${opt([['reg', 'Regular fit'], ['over', 'Oversized'], ['', 'None']], p.fit)}</select></div>
+      <div><label>Size chart</label><select id="f-fit">${opt([['reg', 'Regular fit'], ['over', 'Oversized'], ['loose', 'Loose fit jeans'], ['', 'None']], p.fit)}</select></div>
       <div><label>Sort (lower shows first)</label><input id="f-sort" type="number" value="${p.sort}"></div>
       <div><label>Shipping weight per item (oz)</label><input id="f-weight" type="number" value="${p.weight_oz}"></div>
     </div>
