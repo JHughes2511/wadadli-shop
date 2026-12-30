@@ -445,6 +445,59 @@ on('DELETE', '/admin/content/:id', async ({ db, params }) => {
   return json({ ok: true });
 }, { admin: true });
 
+// ---- partners: stores that may stock the line, and manufacturers ----
+// Private admin data only. It lives in D1 and is never part of the storefront or the public repo.
+const PARTNER_STATUS = { stockist: ['draft', 'sent', 'replied', 'interested', 'ordering', 'passed'], maker: ['researching', 'contacted', 'replied', 'sampling', 'approved', 'not_a_fit'] };
+const PARTNER_FIELDS = {
+  stockist: ['contact', 'email', 'phone', 'website', 'city', 'country', 'sent_on', 'replied_on', 'follow_up_on', 'notes'],
+  maker: ['contact', 'email', 'phone', 'website', 'region', 'location', 'makes', 'details', 'moq', 'sample_cost', 'unit_price', 'lead_time', 'contacted_on', 'replied_on', 'follow_up_on', 'notes']
+};
+const multiline = (v) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, 4000);
+async function partnersTable(db) {
+  await db.prepare("CREATE TABLE IF NOT EXISTS partners (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, name TEXT NOT NULL, status TEXT NOT NULL, data TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE(kind, name))").run();
+}
+const partnerKind = (k) => (Object.hasOwn(PARTNER_STATUS, k) ? k : fail('Unknown list.'));
+const partnerRow = (r) => ({ ...parseJSON(r.data, {}), id: r.id, kind: r.kind, name: r.name, status: r.status, updated_at: r.updated_at });
+function partnerInput(kind, p) {
+  const name = clean(p.name, 160) || fail('Add a name.');
+  const status = PARTNER_STATUS[kind].includes(p.status) ? p.status : PARTNER_STATUS[kind][0];
+  const data = {};
+  for (const f of PARTNER_FIELDS[kind]) data[f] = f === 'notes' || f === 'details' || f === 'makes' ? multiline(p[f]) : f.endsWith('_on') ? (/^\d{4}-\d{2}-\d{2}$/.test(p[f]) ? p[f] : '') : clean(p[f], 300);
+  if (kind === 'stockist') data.orders = (Array.isArray(p.orders) ? p.orders : []).slice(0, 500).map((o) => ({ date: /^\d{4}-\d{2}-\d{2}$/.test(o.date) ? o.date : '', items: clean(o.items, 500), qty: Math.max(0, Math.round(Number(o.qty) || 0)), total_cents: Math.max(0, Math.round(Number(o.total_cents) || 0)), paid: !!o.paid }));
+  return { name, status, data: JSON.stringify(data) };
+}
+on('GET', '/admin/partners', async ({ db, url }) => {
+  const kind = partnerKind(url.searchParams.get('kind'));
+  await partnersTable(db);
+  const { results } = await db.prepare('SELECT * FROM partners WHERE kind = ? ORDER BY name COLLATE NOCASE').bind(kind).all();
+  return json({ items: results.map(partnerRow) });
+}, { admin: true });
+on('POST', '/admin/partners', async ({ db, body }) => {
+  const kind = partnerKind(body.kind);
+  await partnersTable(db);
+  if (Array.isArray(body.items)) { // bulk add; names already on the list are left as they are
+    let added = 0;
+    for (const item of body.items.slice(0, 500)) {
+      const p = partnerInput(kind, item);
+      const r = await db.prepare('INSERT OR IGNORE INTO partners (kind, name, status, data) VALUES (?, ?, ?, ?)').bind(kind, p.name, p.status, p.data).run();
+      added += (r.meta && r.meta.changes) || 0;
+    }
+    return json({ ok: true, added });
+  }
+  const p = partnerInput(kind, body.item || {});
+  const id = Number(body.item && body.item.id) || 0;
+  const clash = await db.prepare('SELECT id FROM partners WHERE kind = ? AND name = ? COLLATE NOCASE AND id != ?').bind(kind, p.name, id).first();
+  if (clash) fail('That name is already on the list.');
+  if (id) await db.prepare("UPDATE partners SET name = ?, status = ?, data = ?, updated_at = datetime('now') WHERE id = ? AND kind = ?").bind(p.name, p.status, p.data, id, kind).run();
+  else await db.prepare('INSERT INTO partners (kind, name, status, data) VALUES (?, ?, ?, ?)').bind(kind, p.name, p.status, p.data).run();
+  return json({ ok: true });
+}, { admin: true });
+on('DELETE', '/admin/partners/:id', async ({ db, params }) => {
+  await partnersTable(db);
+  await db.prepare('DELETE FROM partners WHERE id = ?').bind(Number(params.id)).run();
+  return json({ ok: true });
+}, { admin: true });
+
 // ---- settings ----
 on('GET', '/admin/settings', async ({ db }) => json(await getConfig(db, { includePrivate: true })), { admin: true });
 on('PUT', '/admin/settings', async ({ db, body }) => {

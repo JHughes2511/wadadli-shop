@@ -141,3 +141,22 @@ test('cross-site posts are blocked', async () => {
   const r = await call('POST', '/subscribe', { email: 'a@b.co' }, { origin: 'https://evil.example' });
   assert.equal(r.status, 403);
 });
+
+test('stockists and manufacturers are private and can be managed in admin', async () => {
+  jar = {};
+  assert.equal((await call('GET', '/admin/partners?kind=stockist')).status, 401);
+  assert.equal((await call('POST', '/admin/login', { password: 'pw' })).status, 200);
+  const add = await call('POST', '/admin/partners', { kind: 'stockist', items: [{ name: 'Store A', email: 'a@example.com' }, { name: 'Store A' }] });
+  assert.equal(add.body.added, 1);
+  let list = (await call('GET', '/admin/partners?kind=stockist')).body.items;
+  assert.equal(list[0].status, 'draft');
+  const item = { ...list[0], status: 'ordering', sent_on: '2026-12-30', notes: 'line 1\nline 2', orders: [{ date: '2027-01-05', items: 'Hoodie M', qty: 4, total_cents: 37000, paid: true }] };
+  assert.equal((await call('POST', '/admin/partners', { kind: 'stockist', item })).status, 200);
+  list = (await call('GET', '/admin/partners?kind=stockist')).body.items;
+  assert.equal(list[0].orders[0].total_cents, 37000);
+  assert.equal(list[0].notes, 'line 1\nline 2');
+  assert.equal((await call('POST', '/admin/partners', { kind: 'maker', item: { name: 'Mill B', region: 'Japan', makes: 'Denim' } })).status, 200);
+  assert.equal((await call('GET', '/admin/partners?kind=maker')).body.items.length, 1);
+  assert.equal((await call('GET', '/admin/partners?kind=toString')).status, 400);
+  assert.equal((await call('DELETE', '/admin/partners/' + list[0].id)).status, 200);
+});
