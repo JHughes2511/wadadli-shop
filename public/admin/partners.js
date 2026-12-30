@@ -93,6 +93,18 @@ export function bindTodos(el, ctx) {
   }; });
 }
 
+// "Mark emailed today" and its Undo, on the store list and on a store's own page.
+const unsend = (p) => (p.kind === 'stockist' && p.sent_on ? `<button class="linkish" data-unsent="${p.id}">Undo emailed</button>` : '');
+function bindEmailed(el, ctx) {
+  const set = (id, day) => change(ctx, id, (p) => { p.sent_on = day; if (day && p.status === 'draft') p.status = 'sent'; if (!day && p.status === 'sent') p.status = 'draft'; });
+  const safe = () => { if (ctx.state.dirty) throw new Error('Save or discard your changes first.'); };
+  el.querySelectorAll('[data-emailed]').forEach((b) => { b.onclick = run(async () => { safe(); const id = b.dataset.emailed; await set(id, today()); toast('Marked emailed today', 'Undo', () => set(id, '').catch((e) => toast(e.message))); }); });
+  el.querySelectorAll('[data-unsent]').forEach((b) => { b.onclick = run(async () => {
+    safe(); const id = b.dataset.unsent; const was = ctx.state.partners.find((p) => p.id === Number(id)).sent_on;
+    await set(id, ''); toast('Back to not emailed', 'Put it back', () => set(id, was).catch((e) => toast(e.message)));
+  }); });
+}
+
 // What happened with partners, for the updates feed on Home.
 export function partnerEvents(partners) {
   const out = [];
@@ -122,7 +134,7 @@ export function partnerView(m, kind, ctx) {
     const c = newest(p.comms)[0]; const next = openActions(p)[0]; let text;
     if (c) text = `<b>${esc(when(c.date) || 'No date')}</b> ${esc(c.who)}<div class="muted">${esc(short(c.summary, 130))}</div>`;
     else if (kind === 'person') text = `<div class="muted">${latest(p, 'delivered_on') ? 'Delivered ' + esc(whenIn(latest(p, 'delivered_on'))) : (p.sends || []).length ? 'Set aside: ' + esc(short(p.sends[0].items, 80)) : 'Nothing noted yet'}</div>`;
-    else if (kind === 'stockist') text = p.sent_on ? `<div class="muted">Emailed ${esc(whenIn(p.sent_on))}, no reply noted</div>` : `<div class="muted">Not emailed yet</div><button class="b ghost sm" data-emailed="${p.id}">Mark emailed today</button>`;
+    else if (kind === 'stockist') text = p.sent_on ? `<div class="muted">Emailed ${esc(whenIn(p.sent_on))}, no reply noted</div>${unsend(p)}` : `<div class="muted">Not emailed yet</div><button class="b ghost sm" data-emailed="${p.id}">Mark emailed today</button>`;
     else text = `<div class="muted">${p.contacted_on ? 'Contacted ' + esc(whenIn(p.contacted_on)) + ', no reply noted' : 'Nothing noted yet'}</div>`;
     return text + (next ? `<div class="next">Next: ${esc(short(next.task, 90))}${next.due ? ` <span class="muted">(${esc(whenIn(next.due))})</span>` : ''}</div>` : '');
   };
@@ -160,11 +172,7 @@ export function partnerView(m, kind, ctx) {
     $('#p-count').innerHTML = `Showing ${list.length} of ${all.length}${filtered ? ' · <button class="linkish" id="p-clear">Clear filters</button>' : ''}`;
     if (filtered) $('#p-clear').onclick = () => { filters[kind] = { sort: f.sort }; ctx.render(); };
     m.querySelectorAll('#p-rows [data-id]').forEach((n) => { n.onclick = (e) => { if (!e.target.closest('a,button')) location.hash = '#/' + L.tab + '/' + n.dataset.id; }; });
-    m.querySelectorAll('[data-emailed]').forEach((b) => { b.onclick = run(async () => {
-      const id = b.dataset.emailed; const day = today();
-      await change(ctx, id, (p) => { p.sent_on = day; if (p.status === 'draft') p.status = 'sent'; });
-      toast('Marked emailed today', 'Undo', () => change(ctx, id, (p) => { p.sent_on = ''; if (p.status === 'sent') p.status = 'draft'; }).catch((e) => toast(e.message)));
-    }); });
+    bindEmailed(m, ctx);
   };
   draw(); bindTodos(m, ctx);
   if ($('#p-todo')) $('#p-todo').ontoggle = (e) => { ctx.state.todoOpen = e.target.open; };
@@ -215,7 +223,7 @@ function editor(m, kind, L, ctx) {
   <div class="head"><div><h1>${p.id ? esc(p.name) : 'New ' + L.one}</h1><div class="muted">${esc(short(L.sub(p), 160))}</div></div>
     <label class="inline">Status <select id="f-status">${Object.entries(L.status).map(([k, l]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
   ${facts.length ? `<p class="facts">${facts.join('<i>·</i>')}</p>` : ''}
-  ${keys.length && p.id ? `<dl class="card keys">${keys.map(([k, l]) => `<div${k === 'notes' ? ' class="wide"' : ''}><dt>${l}</dt><dd>${esc(/_on$/.test(k) ? when(p[k]) : p[k])}</dd></div>`).join('')}</dl>` : ''}
+  ${keys.length && p.id ? `<dl class="card keys">${keys.map(([k, l]) => `<div${k === 'notes' ? ' class="wide"' : ''}><dt>${l}</dt><dd>${esc(/_on$/.test(k) ? when(p[k]) : p[k])}${k === 'sent_on' ? '<br>' + unsend(p) : ''}</dd></div>`).join('')}</dl>` : ''}
   ${p.id ? `<section class="card quick"><h2>Log an update</h2><textarea id="q-text" placeholder="What happened? e.g. Called them, samples ship Friday" aria-label="What happened"></textarea>
     <div class="grid"><label>With<input id="q-who" value="${esc(p.contact)}"></label><label>Date<input id="q-date" type="date" value="${today()}"></label><label>Next step (optional)<input id="q-next" placeholder="e.g. Send sizes"></label><label>Next step due<input id="q-due" type="date"></label></div>
     <button class="b" id="q-save">Save update</button></section>` : ''}
@@ -245,7 +253,7 @@ function editor(m, kind, L, ctx) {
     if (next) p.actions = [...(p.actions || []), { task: next, owner: 'Jaire', due: $('#q-due').value, done: false }];
     return true;
   };
-  bindTodos(m, ctx);
+  bindTodos(m, ctx); bindEmailed(m, ctx);
   $('#p-details').ontoggle = (e) => { if (p.id) state.detailsOpen = e.target.open; };
   $('#p-save').onclick = run(async () => { read(); takeNote(); await save('Saved'); });
   if (p.id) {
