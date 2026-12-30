@@ -128,12 +128,15 @@ export const pipeline = (partners) => Object.entries(LISTS).map(([kind, L]) => {
   return `<div class="card pipe"><a href="#/${L.tab}" data-pipe="${kind}:"><b>${L.title}</b><span class="muted">${all.length}</span></a>${Object.entries(L.status).map(([k, l]) => { const n = all.filter((p) => p.status === k).length; return n ? `<a href="#/${L.tab}" data-pipe="${kind}:${k}"><span>${l}</span><span class="bar tone ${TONE[k]}"><i style="width:${Math.round(100 * n / all.length)}%"></i></span><b>${n}</b></a>` : ''; }).join('')}</div>`;
 }).join('');
 
+// Outline when off, solid gold when on, like Gmail.
+const starIcon = (on) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="${on ? 'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z' : 'm22 9.24-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z'}"/></svg>`;
 // The star next to a person: people to contact next. Saves right away.
-const star = (p) => (p.kind === 'person' && p.id ? `<button class="star ${p.starred ? 'on' : ''}" data-star="${p.id}" aria-pressed="${!!p.starred}" aria-label="Star ${esc(p.name)}" title="Star to contact next">${p.starred ? '★' : '☆'}</button>` : '');
+const star = (p) => (p.kind === 'person' && p.id ? `<button class="star ${p.starred ? 'on' : ''}" data-star="${p.id}" aria-pressed="${!!p.starred}" aria-label="Star ${esc(p.name)}" title="Star to contact next">${starIcon(p.starred)}</button>` : '');
 function bindStars(el, ctx, after) {
-  el.querySelectorAll('[data-star]').forEach((b) => { b.onclick = async () => {
+  el.querySelectorAll('[data-star]').forEach((b) => { b.onclick = async (e) => {
+    e.stopPropagation(); // otherwise the row opens the person's page
     const id = Number(b.dataset.star); const p = ctx.state.partners.find((x) => x.id === id); const on = !p.starred;
-    const set = (v) => { p.starred = v; if (ctx.state.partner && ctx.state.partner.id === id) ctx.state.partner.starred = v; b.classList.toggle('on', v); b.textContent = v ? '★' : '☆'; b.setAttribute('aria-pressed', v); if (after) after(); };
+    const set = (v) => { p.starred = v; if (ctx.state.partner && ctx.state.partner.id === id) ctx.state.partner.starred = v; b.classList.toggle('on', v); b.innerHTML = starIcon(v); b.setAttribute('aria-pressed', v); if (after) after(); };
     set(on); try { await ctx.api('/partners/' + id + '/star', { on }); } catch (e) { set(!on); toast(e.message); }
   }; });
 }
@@ -183,7 +186,7 @@ export function partnerView(m, kind, ctx) {
     $('#p-chips').innerHTML = chips('st', [['', 'All', pool.length], ...Object.entries(L.status).map(([k, l]) => [k, l, pool.filter((p) => p.status === k).length, TONE[k]]).filter(([k, , n]) => n || f.status === k)], f.status);
     if (kind === 'person') {
       const n = all.filter((p) => p.starred && matches(p, 'all')).length;
-      $('#p-chips .chips').insertAdjacentHTML('beforeend', `<button data-starred class="${f.star ? 'on' : ''}" aria-pressed="${!!f.star}">★ Starred <span>${n}</span></button>`);
+      $('#p-chips .chips').insertAdjacentHTML('beforeend', `<button data-starred class="${f.star ? 'on' : ''}" aria-pressed="${!!f.star}">${starIcon(true)}Starred <span>${n}</span></button>`);
       $('[data-starred]').onclick = () => { f.star = !f.star; draw(); };
     }
     m.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => { f.status = b.dataset.st; draw(); }; });
