@@ -167,6 +167,10 @@ test('stockists and manufacturers are private and can be managed in admin', asyn
   assert.equal(person.status, 'to_send');
   assert.equal(person.address, '1 Main St\nApt 2');
   assert.equal(person.sends[0].tracking, '123');
+  await call('POST', '/admin/partners', { kind: 'person', item: { ...person, instagram: '@Sam.X' } });
+  assert.equal((await call('POST', '/admin/partners/followers', { day: '2026-12-29', counts: { 'sam.x': '21.3K', other: 'lots' } })).body.updated, 1);
+  const counted = (await call('GET', '/admin/partners?kind=person')).body.items[0];
+  assert.deepEqual([counted.audience, counted.audience_on, counted.address, counted.sends.length], ['21.3K', '2026-12-29', '1 Main St\nApt 2', 1]);
   assert.deepEqual([person.jacket_size, person.shoe_size], ['L', 'US 11']);
   assert.equal((await call('POST', '/admin/partners', { kind: 'person', item: { ...person, updated_at: '2020-01-01 00:00:00' } })).status, 409);
   assert.equal((await call('GET', '/admin/partners?kind=all')).body.items.some((p) => p.name === 'Sam'), true);

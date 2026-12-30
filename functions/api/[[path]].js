@@ -471,7 +471,7 @@ const PARTNER_STATUS = { stockist: ['draft', 'sent', 'replied', 'interested', 'o
 const PARTNER_FIELDS = {
   stockist: ['contact', 'email', 'phone', 'website', 'city', 'country', 'sent_on', 'replied_on', 'follow_up_on', 'notes'],
   maker: ['activity', 'contact', 'email', 'phone', 'website', 'region', 'location', 'makes', 'details', 'moq', 'sample_cost', 'unit_price', 'lead_time', 'contacted_on', 'replied_on', 'follow_up_on', 'notes'],
-  person: ['role', 'content', 'why', 'audience', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', 'jacket_size', 'shirt_size', 'hoodie_size', 'jeans_size', 'trousers_size', 'shoe_size', 'address', 'location', 'follow_up_on', 'notes']
+  person: ['role', 'content', 'why', 'audience', 'audience_on', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', 'jacket_size', 'shirt_size', 'hoodie_size', 'jeans_size', 'trousers_size', 'shoe_size', 'address', 'location', 'follow_up_on', 'notes']
 };
 // The dated histories on each entry, and what type each column is.
 const PARTNER_LOGS = {
@@ -532,6 +532,20 @@ on('POST', '/admin/partners', async ({ db, body }) => {
   else await db.prepare('INSERT INTO partners (kind, name, status, data) VALUES (?, ?, ?, ?)').bind(kind, p.name, p.status, p.data).run();
   const row = await db.prepare('SELECT id FROM partners WHERE kind = ? AND name = ?').bind(kind, p.name).first();
   return json({ ok: true, id: row.id });
+}, { admin: true });
+// Weekly follower refresh: { day, counts: { handle: '21.3K' } }. Touches only the count and its date.
+on('POST', '/admin/partners/followers', async ({ db, body }) => {
+  await partnersTable(db);
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(body.day) ? body.day : new Date().toISOString().slice(0, 10);
+  const key = (v) => String(v || '').trim().replace(/^@/, '').toLowerCase();
+  const counts = new Map(Object.entries(body.counts || {}).filter(([, n]) => /^\d[\d.,]*[KMB]?$/i.test(String(n))).map(([h, n]) => [key(h), String(n).toUpperCase()]));
+  const { results } = await db.prepare("SELECT id, data FROM partners WHERE kind = 'person'").all();
+  let updated = 0;
+  for (const r of results) {
+    const data = parseJSON(r.data, {}); const n = counts.get(key(data.instagram)); if (!n) continue;
+    await db.prepare('UPDATE partners SET data = ? WHERE id = ?').bind(JSON.stringify({ ...data, audience: n, audience_on: day }), r.id).run(); updated++;
+  }
+  return json({ ok: true, updated });
 }, { admin: true });
 on('DELETE', '/admin/partners/:id', async ({ db, params }) => {
   await partnersTable(db);
