@@ -224,15 +224,15 @@ function editor(m, kind, L, ctx) {
   const keys = (kind === 'maker' ? [['activity', 'Right now'], ['moq', 'Minimum order'], ['unit_price', 'Unit price'], ['sample_cost', 'Sample cost'], ['lead_time', 'Lead time']] : kind === 'person' ? [['size', 'Size'], ['height', 'Height'], ['stylist', 'Stylist'], ['address', 'Mailing address']] : [['sent_on', 'Email sent'], ['replied_on', 'They replied']]).concat([['follow_up_on', 'Follow up'], ['notes', 'Notes']]).filter(([k]) => p[k]);
   m.innerHTML = `<a class="crumb" href="#/${L.tab}">← ${L.title}</a>
   <div class="head"><div><h1>${p.id ? esc(p.name) : 'New ' + L.one}</h1><div class="muted">${esc(short(L.sub(p), 160))}</div></div>
-    <label class="inline">Status <select id="f-status">${Object.entries(L.status).map(([k, l]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    <div class="row">${p.id ? '<button class="b ghost" id="p-edit">Edit details</button>' : ''}<label class="inline">Status <select id="f-status">${Object.entries(L.status).map(([k, l]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div></div>
   ${facts.length ? `<p class="facts">${facts.join('<i>·</i>')}</p>` : ''}
   ${keys.length && p.id ? `<dl class="card keys">${keys.map(([k, l]) => `<div${k === 'notes' ? ' class="wide"' : ''}><dt>${l}</dt><dd>${esc(/_on$/.test(k) ? when(p[k]) : p[k])}${k === 'sent_on' ? '<br>' + unsend(p) : ''}</dd></div>`).join('')}</dl>` : ''}
+  <details class="card fold" id="p-details" ${!p.id || state.detailsOpen ? 'open' : ''}><summary><b>${p.id ? 'Edit contact and details' : 'Details'}</b></summary><div class="grid"><div><label>Name<input id="f-name" value="${esc(p.name)}"></label></div>${L.fields.map((f) => field(`id="f-${f[0]}"`, f, p[f[0]])).join('')}</div>
+    ${p.id ? '<button class="b warn" id="p-del" style="margin-top:14px">Delete this entry</button>' : ''}</details>
   ${p.id ? `<section class="card quick"><h2>Log an update</h2><textarea id="q-text" placeholder="What happened? e.g. Called them, samples ship Friday" aria-label="What happened"></textarea>
     <div class="grid"><label>With<input id="q-who" value="${esc(p.contact)}"></label><label>Date<input id="q-date" type="date" value="${today()}"></label><label>Next step (optional)<input id="q-next" placeholder="e.g. Send sizes"></label><label>Next step due<input id="q-due" type="date"></label></div>
     <button class="b" id="q-save">Save update</button></section>` : ''}
   ${p.id ? L.logs.map(section).join('') : ''}
-  <details class="card fold" id="p-details" ${!p.id || state.detailsOpen ? 'open' : ''}><summary><b>${p.id ? 'Edit contact and details' : 'Details'}</b></summary><div class="grid"><div><label>Name<input id="f-name" value="${esc(p.name)}"></label></div>${L.fields.map((f) => field(`id="f-${f[0]}"`, f, p[f[0]])).join('')}</div>
-    ${p.id ? '<button class="b warn" id="p-del" style="margin-top:14px">Delete this entry</button>' : ''}</details>
   <div class="savebar" ${p.id ? '' : 'data-always="1"'}><span>${p.id ? 'You have unsaved changes' : ''}</span>${p.id ? '<button class="b ghost" id="p-undo">Discard</button>' : ''}<button class="b" id="p-save">Save</button></div>`;
   const $ = (s) => m.querySelector(s);
   // Copy what is typed back into the entry, so adding or removing a row never loses anything.
@@ -248,7 +248,7 @@ function editor(m, kind, L, ctx) {
   };
   // A half-typed update must survive when a row is added or removed below it.
   const redraw = (fn) => { const keep = ['q-text', 'q-who', 'q-date', 'q-next', 'q-due'].map((id) => [id, $('#' + id) && $('#' + id).value]); read(); fn(); state.dirty = true; ctx.render(); keep.forEach(([id, v]) => { const el = m.querySelector('#' + id); if (el) el.value = v; }); };
-  const save = async (msg) => { const r = await api('/partners', { kind, item: p }); state.dirty = false; state.partner = null; toast(msg); if (p.id) await ctx.reload(); else location.hash = '#/' + L.tab + '/' + r.id; };
+  const save = async (msg) => { const r = await api('/partners', { kind, item: p }); state.dirty = false; state.detailsOpen = false; state.partner = null; toast(msg); if (p.id) await ctx.reload(); else location.hash = '#/' + L.tab + '/' + r.id; };
   // Text left in the "Log an update" box is saved too, so pressing either button never loses it.
   const takeNote = () => {
     if (!p.id) return false; const text = $('#q-text').value.trim(); const next = $('#q-next').value.trim(); if (!text && !next) return false;
@@ -260,6 +260,7 @@ function editor(m, kind, L, ctx) {
   $('#p-details').ontoggle = (e) => { if (p.id) state.detailsOpen = e.target.open; };
   $('#p-save').onclick = run(async () => { read(); takeNote(); await save('Saved'); });
   if (p.id) {
+    $('#p-edit').onclick = () => { const d = $('#p-details'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#f-name').focus({ preventScroll: true }); };
     $('#q-save').onclick = run(async () => { read(); if (!takeNote()) throw new Error('Type what happened, or a next step.'); await save('Update saved'); });
     $('#p-undo').onclick = () => { state.dirty = false; state.partner = null; ctx.reopen(); };
     $('#p-del').onclick = run(async () => { if (!confirm('Delete ' + p.name + '? This cannot be undone.')) return; await api('/partners/' + p.id, undefined, 'DELETE'); state.dirty = false; location.hash = '#/' + L.tab; });

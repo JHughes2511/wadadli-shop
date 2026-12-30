@@ -51,7 +51,7 @@ function route() {
   if (!state.authed) return;
   if (state.dirty && location.hash !== state.hash && !confirm('Leave without saving your changes?')) { history.pushState(null, '', state.hash || '#/home'); return; }
   const [tab, ...rest] = location.hash.replace(/^#\/?/, '').split('/');
-  state.dirty = false; state.hash = location.hash; state.tab = TITLES[tab] ? tab : 'home';
+  state.dirty = false; state.detailsOpen = false; state.hash = location.hash; state.tab = TITLES[tab] ? tab : 'home';
   try { state.entry = decodeURIComponent(rest.join('/')); } catch (e) { state.entry = ''; }
   if (state.tab === 'orders' && state.entry) { state.open = state.entry; state.oFilter = 'all'; state.oQuery = state.entry; }
   if (state.tab === 'customers' && state.entry) state.cQuery = state.entry;
