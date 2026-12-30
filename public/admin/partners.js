@@ -155,8 +155,8 @@ export function partnerView(m, kind, ctx) {
     else text = `<div class="muted">${p.contacted_on ? 'Contacted ' + esc(whenIn(p.contacted_on)) + ', no reply noted' : 'Nothing noted yet'}</div>`;
     return text + (next ? `<div class="next">Next: ${esc(short(next.task, 90))}${next.due ? ` <span class="muted">(${esc(whenIn(next.due))})</span>` : ''}</div>` : '');
   };
-  const row = (p) => `<tr data-id="${p.id}"><td>${star(p)}<a href="${entryLink(p)}"><b>${esc(p.name)}</b></a><div class="muted">${esc(short(L.sub(p), 90))}</div>${p.activity ? `<div class="muted">${esc(p.activity)}</div>` : ''}</td>
-    <td class="hide-sm">${kind === 'person' ? (p.instagram ? '@' + esc(handle(p.instagram)) : '') : esc(p.contact)}<div class="muted">${esc(p.email)}</div></td>
+  const row = (p) => `<tr data-id="${p.id}"><td>${star(p)}<a href="${entryLink(p)}"><b>${esc(p.name)}</b></a><div class="muted">${esc(short(L.sub(p), 90))}</div>${kind === 'person' && p.instagram ? `<a class="ig only-sm" href="https://www.instagram.com/${encodeURIComponent(handle(p.instagram))}/" target="_blank" rel="noopener noreferrer">@${esc(handle(p.instagram))}</a>` : ''}${p.activity ? `<div class="muted">${esc(p.activity)}</div>` : ''}</td>
+    <td class="hide-sm">${kind === 'person' ? (p.instagram ? `<a class="ig" href="https://www.instagram.com/${encodeURIComponent(handle(p.instagram))}/" target="_blank" rel="noopener noreferrer" title="Open on Instagram">@${esc(handle(p.instagram))}</a>` : '') : esc(p.contact)}<div class="muted">${esc(p.email)}</div></td>
     ${kind === 'person' ? `<td class="wide text" data-label="What they create">${esc(p.content)}</td><td class="wide text" data-label="Why connect">${esc(p.why)}</td>` : ''}
     <td class="wide">${lastTalk(p)}</td>
     <td>${pill(p)}${p.follow_up_on && !closed(p) && daysAway(p.follow_up_on) <= 0 ? ' <span class="pill unmatched">Follow up</span>' : ''}</td></tr>`;
