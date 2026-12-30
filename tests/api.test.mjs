@@ -162,11 +162,12 @@ test('stockists and manufacturers are private and can be managed in admin', asyn
   assert.equal(saved.actions[0].task, 'Confirm fabric');
   assert.equal(saved.pricing[0].price, 'JPY 30000');
   assert.equal(saved.samples.length, 0);
-  await call('POST', '/admin/partners', { kind: 'person', item: { name: 'Sam', address: '1 Main St\nApt 2', sends: [{ sent_on: '2026-03-06', items: 'Tee M', tracking: '123' }] } });
+  await call('POST', '/admin/partners', { kind: 'person', item: { name: 'Sam', jacket_size: 'L', shoe_size: 'US 11', address: '1 Main St\nApt 2', sends: [{ sent_on: '2026-03-06', items: 'Tee M', tracking: '123' }] } });
   const person = (await call('GET', '/admin/partners?kind=person')).body.items[0];
   assert.equal(person.status, 'to_send');
   assert.equal(person.address, '1 Main St\nApt 2');
   assert.equal(person.sends[0].tracking, '123');
+  assert.deepEqual([person.jacket_size, person.shoe_size], ['L', 'US 11']);
   assert.equal((await call('POST', '/admin/partners', { kind: 'person', item: { ...person, updated_at: '2020-01-01 00:00:00' } })).status, 409);
   assert.equal((await call('GET', '/admin/partners?kind=all')).body.items.some((p) => p.name === 'Sam'), true);
   assert.equal((await call('GET', '/admin/activity')).body.events.some((e) => e.type === 'order'), true);
