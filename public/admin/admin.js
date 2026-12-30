@@ -42,6 +42,9 @@ try {
   mark(); setInterval(() => { if (!document.hidden) try { mark(); } catch (e) {} }, 60000);
 } catch (e) {}
 
+// The address is /admin, with no slash at the end.
+if (location.pathname.endsWith('/')) history.replaceState(null, '', '/admin' + location.search + location.hash);
+
 // ---------------- shell ----------------
 async function boot() {
   try { state.summary = await api('/summary'); state.authed = true; } catch (e) { state.authed = false; }

@@ -1,0 +1,2 @@
+# Old bookmarks with a slash still open the admin page (the page then tidies the address to /admin).
+/admin/ /admin 200
