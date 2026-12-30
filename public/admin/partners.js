@@ -136,7 +136,7 @@ export function partnerView(m, kind, ctx) {
   const lastTalk = (p) => {
     const c = newest(p.comms)[0]; const next = openActions(p)[0]; let text;
     if (c) text = `<b>${esc(when(c.date) || 'No date')}</b> ${esc(c.who)}<div class="muted">${esc(short(c.summary, 130))}</div>`;
-    else if (kind === 'person') text = `<div class="muted">${latest(p, 'delivered_on') ? 'Delivered ' + esc(whenIn(latest(p, 'delivered_on'))) : (p.sends || []).length ? 'Set aside: ' + esc(short(p.sends[0].items, 80)) : 'Nothing noted yet'}</div>`;
+    else if (kind === 'person') text = `<div class="muted">${latest(p, 'delivered_on') ? 'Delivered ' + esc(whenIn(latest(p, 'delivered_on'))) : (p.sends || []).length ? (latest(p, 'sent_on') ? 'Sent ' + esc(whenIn(latest(p, 'sent_on'))) + ': ' : ['sent', 'delivered', 'posted'].includes(p.status) ? 'Sent: ' : 'Set aside: ') + esc(short(p.sends[0].items, 80)) : 'Nothing noted yet'}</div>`;
     else if (kind === 'stockist') text = p.sent_on ? `<div class="muted">Emailed ${esc(whenIn(p.sent_on))}, no reply noted</div>${unsend(p)}` : `<div class="muted">Not emailed yet</div><button class="b ghost sm" data-emailed="${p.id}">Mark emailed today</button>`;
     else text = `<div class="muted">${p.contacted_on ? 'Contacted ' + esc(whenIn(p.contacted_on)) + ', no reply noted' : 'Nothing noted yet'}</div>`;
     return text + (next ? `<div class="next">Next: ${esc(short(next.task, 90))}${next.due ? ` <span class="muted">(${esc(whenIn(next.due))})</span>` : ''}</div>` : '');
