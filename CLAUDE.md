@@ -22,7 +22,7 @@ Wadadli.shop: the clothing store for Wadadli Studio New York (a sub-label of Wad
 - `lib/pricing.js` — server-side totals (the client `quote()` is only a preview). Points: `w_per_dollar` points = $1 off, whole dollars only.
 - `lib/zelle.js` — Chase alert parser + matching rules. `email-worker/worker.js` only trusts DKIM-signed mail from `ALLOWED_DOMAINS` (chase.com).
 - `lib/store.js` — DB helpers, settings defaults (`ship_from`/`parcel` are private, never sent to the storefront), order expiry, markPaid (credits points once).
-- `public/admin/` — vanilla JS admin portal.
+- `public/admin/` — vanilla JS admin portal. `admin.js` = shell, Home, shop pages; `partners.js` = the three partner lists; `util.js` = dates, messages. Pages have `#/…` addresses (`#/makers/12`), so refresh and Back work. `state.dirty` = unsaved typing (never redraw over it). Home's updates feed = `/api/admin/activity` + dated partner notes.
 - Admin → Stockists / Manufacturers / Models & Influencers (`public/admin/partners.js`, `/api/admin/partners`): private outreach lists in the D1 `partners` table (created on first use). Contacts and notes stay in D1 only, never in this public repo.
 - Colours: products named `Name, Colour` that share the same `Name` show as colour choices on the product page (e.g. Manifest hoodie: `manifest` = Washed Olive Oil, `manifest-white` = Vintage White).
 - Favorites (hearts) are saved in the visitor's browser (`wad:favs` in localStorage), shown at `/favorites`; not tied to accounts yet.

@@ -167,6 +167,10 @@ test('stockists and manufacturers are private and can be managed in admin', asyn
   assert.equal(person.status, 'to_send');
   assert.equal(person.address, '1 Main St\nApt 2');
   assert.equal(person.sends[0].tracking, '123');
+  assert.equal((await call('POST', '/admin/partners', { kind: 'person', item: { ...person, updated_at: '2020-01-01 00:00:00' } })).status, 409);
+  assert.equal((await call('GET', '/admin/partners?kind=all')).body.items.some((p) => p.name === 'Sam'), true);
+  assert.equal((await call('GET', '/admin/activity')).body.events.some((e) => e.type === 'order'), true);
+  assert.equal((await call('GET', '/admin/notify')).status, 200);
   await call('POST', '/admin/partners', { kind: 'person', item: { ...person, comms: [{ date: '2026-12-29', who: 'Sam', summary: 'Loved it' }] } });
   assert.equal((await call('GET', '/admin/partners?kind=person')).body.items[0].comms[0].summary, 'Loved it');
   assert.equal((await call('GET', '/admin/partners?kind=toString')).status, 400);

@@ -1,41 +1,47 @@
 // Stockists, manufacturers, and models/influencers: private lists in the admin portal.
-const COMMS = ['comms', 'Discussion history', 'Add note', [['date', 'Date', 'date'], ['who', 'From / with'], ['summary', 'What was said', 'area']]];
-const LISTS = {
+import { esc, usd, dollarsToCents, short, today, when, whenIn, daysAway, toast, run, chips } from './util.js';
+
+const COMMS = ['comms', 'Discussion history', 'Add note', [['date', 'Date', 'date'], ['who', 'From / with'], ['summary', 'What was said', 'area']], (r) => [r.date, r.who, r.summary]];
+const ACTIONS = ['actions', 'Action items', 'Add action', [['task', 'What needs doing'], ['owner', 'Who'], ['due', 'Due', 'date'], ['done', 'Done', 'check']], (r) => [r.done ? 'Done' : r.due ? 'Due ' + whenIn(r.due) : 'No date', r.task, r.owner]];
+export const LISTS = {
   stockist: {
-    title: 'Stockists', one: 'store',
+    title: 'Stockists', one: 'store', tab: 'stockists', sort: 'name',
     status: { draft: 'Draft', sent: 'Sent', replied: 'Replied', interested: 'Interested', ordering: 'Ordering', passed: 'Passed' },
     pill: { sent: 'shipped', replied: 'coming_soon', interested: 'coming_soon', ordering: 'paid', passed: 'cancelled' },
     fields: [['contact', 'Contact person'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['website', 'Website'], ['city', 'City'], ['country', 'Country'], ['sent_on', 'Email sent on', 'date'], ['replied_on', 'They replied on', 'date'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes (terms, samples, line sheet…)', 'area']],
-    logs: [COMMS, ['orders', 'Orders from this store', 'Add order', [['date', 'Date', 'date'], ['items', 'Items and sizes'], ['qty', 'Quantity', 'number'], ['total_cents', 'Wholesale total ($)', 'money'], ['paid', 'Paid', 'check']]]],
+    logs: [ACTIONS, COMMS, ['orders', 'Orders from this store', 'Add order', [['date', 'Date', 'date'], ['items', 'Items and sizes'], ['qty', 'Quantity', 'number'], ['total_cents', 'Wholesale total ($)', 'money'], ['paid', 'Paid', 'check']], (r) => [r.date, r.items, [r.total_cents && usd(r.total_cents), r.paid ? 'paid' : 'not paid'].filter(Boolean).join(' · ')]]],
     sub: (p) => [p.city, p.country].filter(Boolean).join(', '),
     csv: ['name', 'status', 'contact', 'email', 'phone', 'website', 'city', 'country', 'sent_on', 'replied_on', 'follow_up_on', 'order_count', 'order_total', 'notes']
   },
   maker: {
-    title: 'Manufacturers', one: 'manufacturer',
+    title: 'Manufacturers', one: 'manufacturer', tab: 'makers', sort: 'recent',
     status: { researching: 'Researching', contacted: 'Contacted', replied: 'Replied', sampling: 'Sampling', approved: 'Approved', not_a_fit: 'Not a fit' },
     pill: { contacted: 'shipped', replied: 'coming_soon', sampling: 'coming_soon', approved: 'paid', not_a_fit: 'cancelled' },
     fields: [['activity', 'Active or pending?', 'select', ['', 'Active', 'Pending (waiting on them)', 'Pending (waiting on us)', 'Inactive']], ['contact', 'Contact person'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['website', 'Website'], ['region', 'Region (e.g. Japan, Portugal)'], ['location', 'Location (city / address)'], ['makes', 'What they can produce', 'area'], ['details', 'Site details (fabrics, methods, capabilities)', 'area'], ['moq', 'Minimum order'], ['sample_cost', 'Sample cost'], ['unit_price', 'Unit price'], ['lead_time', 'Lead time'], ['contacted_on', 'First contacted on', 'date'], ['replied_on', 'They replied on', 'date'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes', 'area']],
     logs: [
-      COMMS,
-      ['actions', 'Action items', 'Add action', [['task', 'What needs doing'], ['owner', 'Who'], ['due', 'Due', 'date'], ['done', 'Done', 'check']]],
-      ['samples', 'Sampling', 'Add sample step', [['date', 'Date', 'date'], ['item', 'Item'], ['stage', 'Stage', 'select', ['Requested', 'Tech pack sent', 'Quoted', 'Sample paid', 'In production', 'Shipped to us', 'Received', 'Revisions', 'Approved', 'Dropped']], ['cost', 'Cost (with currency)'], ['note', 'Notes', 'area']]],
-      ['pricing', 'Product pricing', 'Add price', [['product', 'Product'], ['price', 'Unit price (with currency)'], ['moq', 'Minimum quantity'], ['note', 'Notes']]],
-      ['orders', 'Past orders', 'Add order', [['date', 'Date', 'date'], ['items', 'Items'], ['qty', 'Quantity', 'number'], ['cost', 'Total cost (with currency)'], ['stage', 'Stage', 'select', ['Ordered', 'In production', 'Shipped', 'Received', 'Cancelled']], ['paid', 'Paid', 'check']]]
+      ACTIONS, COMMS,
+      ['samples', 'Sampling', 'Add sample step', [['date', 'Date', 'date'], ['item', 'Item'], ['stage', 'Stage', 'select', ['Requested', 'Tech pack sent', 'Quoted', 'Sample paid', 'In production', 'Shipped to us', 'Received', 'Revisions', 'Approved', 'Dropped']], ['cost', 'Cost (with currency)'], ['note', 'Notes', 'area']], (r) => [r.date, [r.item, r.note].filter(Boolean).join(': '), [r.stage, r.cost].filter(Boolean).join(' · ')]],
+      ['pricing', 'Product pricing', 'Add price', [['product', 'Product'], ['price', 'Unit price (with currency)'], ['moq', 'Minimum quantity'], ['note', 'Notes']], (r) => ['', r.product, [r.price, r.moq && 'min ' + r.moq].filter(Boolean).join(' · ')]],
+      ['orders', 'Past orders', 'Add order', [['date', 'Date', 'date'], ['items', 'Items'], ['qty', 'Quantity', 'number'], ['cost', 'Total cost (with currency)'], ['stage', 'Stage', 'select', ['Ordered', 'In production', 'Shipped', 'Received', 'Cancelled']], ['paid', 'Paid', 'check']], (r) => [r.date, r.items, [r.stage, r.cost, r.paid ? 'paid' : 'not paid'].filter(Boolean).join(' · ')]]
     ],
     sub: (p) => [p.region, p.makes].filter(Boolean).join(' · '),
     csv: ['name', 'status', 'contact', 'email', 'phone', 'website', 'region', 'location', 'makes', 'details', 'moq', 'sample_cost', 'unit_price', 'lead_time', 'contacted_on', 'replied_on', 'follow_up_on', 'notes']
   },
   person: {
-    title: 'Models & Influencers', one: 'person',
+    title: 'Models & Influencers', one: 'person', tab: 'people', sort: 'name',
     status: { to_send: 'To send', sent: 'Sent', delivered: 'Delivered', posted: 'Posted', passed: 'Passed' },
     pill: { sent: 'shipped', delivered: 'coming_soon', posted: 'paid', passed: 'cancelled' },
     fields: [['role', 'Model or influencer?', 'select', ['', 'Influencer', 'Model', 'Both']], ['instagram', 'Instagram'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['stylist', 'Stylist'], ['stylist_instagram', 'Stylist Instagram'], ['height', 'Height'], ['size', 'Size'], ['address', 'Mailing address', 'area'], ['location', 'Location'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes', 'area']],
-    logs: [COMMS, ['sends', 'Product sent', 'Add shipment', [['sent_on', 'Sent', 'date'], ['delivered_on', 'Delivered', 'date'], ['items', 'Items and sizes', 'area'], ['tracking', 'Tracking number'], ['value', 'Value'], ['note', 'Notes (posts, feedback)']]]],
+    logs: [ACTIONS, COMMS, ['sends', 'Product sent', 'Add shipment', [['sent_on', 'Sent', 'date'], ['delivered_on', 'Delivered', 'date'], ['items', 'Items and sizes', 'area'], ['tracking', 'Tracking number'], ['value', 'Value'], ['note', 'Notes (posts, feedback)']], (r) => [r.delivered_on || r.sent_on, r.items, [r.delivered_on ? 'delivered' : r.sent_on ? 'sent' : 'not sent', r.tracking && 'tracking ' + r.tracking].filter(Boolean).join(' · ')]]],
     sub: (p) => [p.role, p.location, p.size && 'Size ' + p.size].filter(Boolean).join(' · '),
     csv: ['name', 'status', 'role', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', 'address', 'location', 'shipments', 'follow_up_on', 'notes']
   }
 };
-const filters = { stockist: { q: '', status: '' }, maker: { q: '', status: '' }, person: { q: '', status: '' } };
+export const TAB_KINDS = { stockists: 'stockist', makers: 'maker', people: 'person' };
+export const entryLink = (p) => '#/' + LISTS[p.kind].tab + '/' + p.id;
+const filters = { stockist: {}, maker: {}, person: {} };
+export const setFilter = (kind, f) => { filters[kind] = { ...f }; };
+
 // "Portugal / US" and "USA (Portland, OR)" count under each country they name.
 const places = (v) => String(v || '').replace(/\(.*?\)/g, '').split('/').map((x) => x.trim()).filter(Boolean).map((x) => (['US', 'New York'].includes(x) ? 'USA' : x));
 // The extra drop-downs on each list: [key, label, values an entry has].
@@ -45,79 +51,131 @@ const FACETS = {
   person: [['role', 'Models and influencers', (p) => [p.role].filter(Boolean)], ['location', 'All locations', (p) => places(p.location)], ['size', 'All sizes', (p) => [p.size].filter(Boolean)]]
 };
 // Everything written on an entry, without the field names, so a search for "email" doesn't match every row.
-const words = (v) => (v && typeof v === 'object' ? Object.values(v).map(words).join(' ') : String(v == null ? '' : v));
+export const words = (v) => (v && typeof v === 'object' ? Object.values(v).map(words).join(' ') : String(v == null ? '' : v));
 const newest = (list) => [...(list || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-const short = (s, n = 140) => (s.length > n ? s.slice(0, n).trimEnd() + '…' : s);
-const TAB_KINDS = { stockists: 'stockist', makers: 'maker', people: 'person' };
-const handle = (v) => String(v || '').trim().replace(/^@/, '');
-// The newest value of one column across a person's shipments.
+const handle = (v) => String(v || '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?].*$/, '');
 const latest = (p, k) => (p.sends || []).map((s) => s[k]).filter(Boolean).sort().pop() || '';
 const shipments = (p) => (p.sends || []).map((s) => [s.sent_on, s.delivered_on && 'delivered ' + s.delivered_on, s.items, s.tracking && 'tracking ' + s.tracking, s.value].filter(Boolean).join(', ')).join(' | ');
-const today = () => new Date().toLocaleDateString('en-CA');
 const link = (u) => (/^https?:\/\//i.test(u) ? u : 'https://' + u);
-const due = (p) => p.follow_up_on && p.follow_up_on <= today() && !['passed', 'not_a_fit'].includes(p.status);
-const openActions = (p) => (p.actions || []).filter((a) => !a.done);
-const total = (p) => (p.orders || []).reduce((n, o) => n + o.total_cents, 0);
+const closed = (p) => ['passed', 'not_a_fit'].includes(p.status);
+const openActions = (p) => (p.actions || []).filter((a) => !a.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+const total = (p) => (p.orders || []).reduce((n, o) => n + (o.total_cents || 0), 0);
+export const pill = (p) => `<span class="pill ${LISTS[p.kind].pill[p.status] || ''}">${LISTS[p.kind].status[p.status]}</span>`;
+// The last day anything happened with someone (never a future date).
+const lastActive = (p) => [p.contacted_on, p.sent_on, p.replied_on, latest(p, 'sent_on'), latest(p, 'delivered_on'), ...['comms', 'samples', 'orders'].flatMap((k) => (p[k] || []).map((x) => x.date))].filter((d) => d && d <= today()).sort().pop() || '';
 
-export const loadPartners = async (api, tab) => (await api('/partners?kind=' + TAB_KINDS[tab])).items;
+// Open action items and follow-up dates, soonest first. Used on Home and on each list.
+export function todoList(partners) {
+  return partners.filter((p) => !closed(p)).flatMap((p) => {
+    const acts = (p.actions || []).map((a, i) => ({ p, i, task: a.task, owner: a.owner, due: a.due, done: a.done })).filter((a) => !a.done);
+    const covered = !p.follow_up_on || acts.some((a) => a.due === p.follow_up_on);
+    return covered ? acts : [...acts, { p, i: -1, task: 'Follow up', owner: '', due: p.follow_up_on }];
+  }).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+}
+export const todoRow = (t) => { const late = t.due && daysAway(t.due) < 0; const soon = t.due && daysAway(t.due) === 0;
+  return `<div class="todo"><input type="checkbox" data-done="${t.p.id}" ${t.i < 0 ? 'data-follow="1"' : ''} data-task="${esc(t.task)}" data-due="${esc(t.due || '')}" aria-label="Mark done: ${esc(t.task)}"><a href="${entryLink(t.p)}"><b>${esc(t.p.name)}</b><span>${esc(t.task)}</span></a>${t.due ? `<span class="due ${late ? 'late' : soon ? 'soon' : ''}">${late ? 'Overdue · ' : ''}${when(t.due)}</span>` : ''}</div>`; };
+// Re-reads the entry before changing one thing on it, so nothing saved elsewhere is overwritten.
+async function change(ctx, id, fn) {
+  const p = (await ctx.api('/partners?kind=all')).items.find((x) => x.id === Number(id));
+  if (!p) throw new Error('That entry is no longer on the list.');
+  fn(p); await ctx.api('/partners', { kind: p.kind, item: p }); await ctx.reload();
+}
+export function bindTodos(el, ctx) {
+  el.querySelectorAll('[data-done]').forEach((b) => { b.onchange = async () => {
+    const { done: id, follow, task, due } = b.dataset; const want = b.checked;
+    if (ctx.state.dirty) { const box = b.closest('.log') && b.closest('.log').querySelector('[data-col="done"]'); if (box) box.checked = want; return; } // saved with the rest
+    b.disabled = true;
+    const set = (done) => change(ctx, id, (p) => {
+      if (follow) { p.follow_up_on = done ? '' : due; return; }
+      const a = (p.actions || []).find((x) => x.task === task && (x.due || '') === due && !!x.done !== done); if (!a) throw new Error('That item has changed. Open the entry to update it.'); a.done = done;
+    });
+    try { await set(want); toast(want ? 'Marked done' : 'Marked not done', 'Undo', () => set(!want).catch((e) => toast(e.message))); } catch (e) { b.checked = !want; b.disabled = false; toast(e.message); }
+  }; });
+}
 
+// What happened with partners, for the updates feed on Home.
+export function partnerEvents(partners) {
+  const out = [];
+  for (const p of partners) {
+    const add = (date, text) => { if (date && date <= today()) out.push({ group: 'partners', at: date, saved: p.updated_at, title: p.name, text, link: entryLink(p) }); };
+    (p.comms || []).forEach((c) => add(c.date, (c.who ? c.who + ': ' : '') + (c.summary || '')));
+    (p.samples || []).forEach((s) => add(s.date, 'Sample: ' + [s.item, s.stage].filter(Boolean).join(', ')));
+    (p.orders || []).forEach((o) => add(o.date, 'Order: ' + (o.items || '')));
+    (p.sends || []).forEach((s) => { add(s.sent_on, 'Sent ' + (s.items || 'product')); add(s.delivered_on, 'Delivered: ' + (s.items || 'product')); });
+    if (p.sent_on && !(p.comms || []).some((c) => c.date === p.sent_on)) add(p.sent_on, 'Email sent');
+    if (p.kind === 'stockist' && p.replied_on && !(p.comms || []).some((c) => c.date === p.replied_on)) add(p.replied_on, 'Replied');
+  }
+  return out;
+}
+export const pipeline = (partners) => Object.entries(LISTS).map(([kind, L]) => {
+  const all = partners.filter((p) => p.kind === kind);
+  return `<div class="card pipe"><a href="#/${L.tab}" data-pipe="${kind}:"><b>${L.title}</b><span class="muted">${all.length}</span></a>${Object.entries(L.status).map(([k, l]) => { const n = all.filter((p) => p.status === k).length; return n ? `<a href="#/${L.tab}" data-pipe="${kind}:${k}"><span>${l}</span><span class="bar"><i style="width:${Math.round(100 * n / all.length)}%"></i></span><b>${n}</b></a>` : ''; }).join('')}</div>`;
+}).join('');
+
+// ---------------- a list ----------------
 export function partnerView(m, kind, ctx) {
   const L = LISTS[kind];
   if (ctx.state.partner) return editor(m, kind, L, ctx);
-  const { esc, usd } = ctx;
-  const all = (ctx.state.partners || []).filter((p) => p.kind === kind);
-  const f = filters[kind];
-  const count = (...s) => all.filter((p) => s.includes(p.status)).length;
-  const stats = kind === 'stockist'
-    ? [[all.length, 'Stores'], [all.filter((p) => p.sent_on).length, 'Emailed'], [all.filter((p) => p.replied_on).length, 'Replied'], [count('ordering'), 'Ordering'], [usd(all.reduce((n, p) => n + total(p), 0)), 'Wholesale orders']]
-    : kind === 'person' ? [[all.length, 'People'], [all.filter((p) => (p.sends || []).length).length, 'Product assigned'], [all.filter((p) => latest(p, 'delivered_on')).length, 'Delivered'], [count('posted'), 'Posted']]
-    : [[all.length, 'Manufacturers'], [all.filter((p) => p.contacted_on).length, 'Contacted'], [count('sampling'), 'Sampling'], [count('approved'), 'Approved']];
+  const all = ctx.state.partners.filter((p) => p.kind === kind);
+  const f = filters[kind]; f.q ||= ''; f.status ||= ''; f.sort ||= L.sort;
   const lastTalk = (p) => {
-    const c = newest(p.comms)[0];
-    const next = openActions(p)[0];
-    let text;
-    if (c) text = `<b>${esc(c.date || 'No date')}</b> ${esc(c.who)}<div class="muted">${esc(short(c.summary || ''))}</div>`;
-    else if (kind === 'person') text = latest(p, 'delivered_on') ? `<div class="muted">Delivered ${esc(latest(p, 'delivered_on'))}</div>` : `<div class="muted">${(p.sends || []).length ? 'Items listed: ' + esc(short(p.sends[0].items || '', 80)) : 'Nothing noted yet'}</div>`;
-    else if (kind === 'stockist') text = `<div class="muted">${p.sent_on ? 'Emailed ' + esc(p.sent_on) + ', no reply noted' : 'Not emailed yet'}</div>`;
-    else text = '<div class="muted">Nothing noted yet</div>';
-    return text + (next ? `<div class="muted">Next: ${esc(short(next.task, 90))}</div>` : '');
+    const c = newest(p.comms)[0]; const next = openActions(p)[0]; let text;
+    if (c) text = `<b>${esc(when(c.date) || 'No date')}</b> ${esc(c.who)}<div class="muted">${esc(short(c.summary, 130))}</div>`;
+    else if (kind === 'person') text = `<div class="muted">${latest(p, 'delivered_on') ? 'Delivered ' + esc(whenIn(latest(p, 'delivered_on'))) : (p.sends || []).length ? 'Set aside: ' + esc(short(p.sends[0].items, 80)) : 'Nothing noted yet'}</div>`;
+    else if (kind === 'stockist') text = p.sent_on ? `<div class="muted">Emailed ${esc(whenIn(p.sent_on))}, no reply noted</div>` : `<div class="muted">Not emailed yet</div><button class="b ghost sm" data-emailed="${p.id}">Mark emailed today</button>`;
+    else text = `<div class="muted">${p.contacted_on ? 'Contacted ' + esc(whenIn(p.contacted_on)) + ', no reply noted' : 'Nothing noted yet'}</div>`;
+    return text + (next ? `<div class="next">Next: ${esc(short(next.task, 90))}${next.due ? ` <span class="muted">(${esc(whenIn(next.due))})</span>` : ''}</div>` : '');
   };
-  const dueList = all.filter(due);
-  const row = (p) => `<tr data-id="${p.id}" style="cursor:pointer"><td><b>${esc(p.name)}</b><div class="muted">${esc(L.sub(p))}</div>${p.activity || openActions(p).length ? `<div class="muted">${esc([p.activity, openActions(p).length ? openActions(p).length + ' open action(s)' : ''].filter(Boolean).join(' · '))}</div>` : ''}</td>
-    <td class="hide-sm">${esc(kind === 'person' ? (p.instagram ? '@' + handle(p.instagram) : '') : p.contact)}<div class="muted">${esc(p.email)}</div></td>
+  const row = (p) => `<tr data-id="${p.id}"><td><a href="${entryLink(p)}"><b>${esc(p.name)}</b></a><div class="muted">${esc(short(L.sub(p), 90))}</div>${p.activity ? `<div class="muted">${esc(p.activity)}</div>` : ''}</td>
+    <td class="hide-sm">${kind === 'person' ? (p.instagram ? '@' + esc(handle(p.instagram)) : '') : esc(p.contact)}<div class="muted">${esc(p.email)}</div></td>
     <td>${lastTalk(p)}</td>
-    <td><span class="pill ${L.pill[p.status] || ''}">${L.status[p.status]}</span>${due(p) ? ' <span class="pill unmatched">Follow up</span>' : ''}</td></tr>`;
+    <td>${pill(p)}${p.follow_up_on && !closed(p) && daysAway(p.follow_up_on) <= 0 ? ' <span class="pill unmatched">Follow up</span>' : ''}</td></tr>`;
   const facets = FACETS[kind].map(([key, label, get]) => ({ key, label, get, values: [...new Set(all.flatMap(get))].sort((a, b) => a.localeCompare(b)) })).filter((x) => x.values.length > 1);
-  const matches = (p) => {
-    const text = (p.name + ' ' + words(p) + ' ' + L.status[p.status]).toLowerCase();
-    return (!f.status || p.status === f.status) && facets.every((x) => !f[x.key] || x.get(p).includes(f[x.key]))
+  const matches = (p, anyStatus) => {
+    const text = (words(p) + ' ' + L.status[p.status]).toLowerCase();
+    return (anyStatus || !f.status || p.status === f.status) && facets.every((x) => !f[x.key] || x.get(p).includes(f[x.key]))
       && f.q.toLowerCase().split(/\s+/).every((w) => text.includes(w));
   };
-  const shown = () => all.filter(matches);
-  const todo = kind === 'maker' ? all.flatMap((p) => openActions(p).map((a) => ({ ...a, id: p.id, name: p.name }))).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')) : [];
-  m.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${L.title}</h2><div class="row"><button class="b ghost" id="p-csv">Download file (CSV)</button><button class="b" id="p-new">Add ${L.one}</button></div></div>
-  <div class="status-grid" style="margin:12px 0">${stats.map(([n, l]) => `<div class="stat"><b>${n}</b>${l}</div>`).join('')}</div>
-  <div class="filters"><select id="p-st"><option value="">All statuses</option>${Object.entries(L.status).map(([k, l]) => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-    ${facets.map((x) => `<select data-facet="${x.key}"><option value="">${x.label}</option>${x.values.map((v) => `<option value="${esc(v)}" ${f[x.key] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`).join('')}
-    <div class="search"><input id="p-q" placeholder="Search name, place or any key word" value="${esc(f.q)}"></div>
-    <button class="b ghost" id="p-clear">Clear</button></div>
-  <p class="muted" id="p-count"></p>
-  ${dueList.length ? `<div class="card"><b>Due for a follow-up:</b> ${dueList.map((p) => `<a href="#" data-id="${p.id}">${esc(p.name)}</a>`).join(', ')}</div>` : ''}
-  ${todo.length ? `<div class="card"><b>Open action items</b><table>${todo.map((a) => `<tr><td><a href="#" data-id="${a.id}">${esc(a.name)}</a></td><td>${esc(a.task)}</td><td>${esc(a.owner)}</td><td>${esc(a.due)}</td></tr>`).join('')}</table></div>` : ''}
-  <div class="card"><table><thead><tr><th>Name</th><th class="hide-sm">${kind === 'person' ? 'Instagram' : 'Contact'}</th><th>Last discussion</th><th>Status</th></tr></thead><tbody id="p-rows"></tbody></table></div>`;
-  const open = (id) => { const p = structuredClone(all.find((x) => x.id === Number(id))); p.comms = newest(p.comms); ctx.state.partner = p; ctx.render(); window.scrollTo(0, 0); };
-  const bind = (el) => el.querySelectorAll('[data-id]').forEach((n) => { n.onclick = (e) => { e.preventDefault(); open(n.dataset.id); }; });
-  const draw = () => { const body = m.querySelector('#p-rows'); const list = shown(); body.innerHTML = list.map(row).join('') || `<tr><td colspan="4" class="muted">${all.length ? 'Nothing matches these filters.' : 'Nothing here yet.'}</td></tr>`; m.querySelector('#p-count').textContent = `Showing ${list.length} of ${all.length}`; bind(body); };
+  const order = { name: () => 0, recent: (a, b) => lastActive(b).localeCompare(lastActive(a)), next: (a, b) => (nextDate(a) || '9999').localeCompare(nextDate(b) || '9999') };
+  const nextDate = (p) => [p.follow_up_on, ...openActions(p).map((a) => a.due)].filter(Boolean).sort()[0];
+  const shown = () => all.filter((p) => matches(p)).sort((a, b) => order[f.sort](a, b) || a.name.localeCompare(b.name));
+  const todo = todoList(all); const late = todo.filter((t) => t.due && daysAway(t.due) <= 0).length;
+  const orders = kind === 'stockist' ? all.reduce((n, p) => n + total(p), 0) : 0;
+  m.innerHTML = `<div class="head"><h1>${L.title}</h1><div class="row"><button class="b ghost" id="p-csv">Download list</button><button class="b" id="p-new">Add ${L.one}</button></div></div>
+  <div id="p-chips"></div>
+  <div class="filters"><div class="search"><input id="p-q" type="search" placeholder="Search name, place or any key word" value="${esc(f.q)}" aria-label="Search ${L.title}"></div>
+    ${facets.map((x) => `<select data-facet="${x.key}" aria-label="${x.label}"><option value="">${x.label}</option>${x.values.map((v) => `<option value="${esc(v)}" ${f[x.key] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`).join('')}
+    <select id="p-sort" aria-label="Sort by">${[['name', 'Sort: name'], ['recent', 'Sort: latest activity'], ['next', 'Sort: next due']].map(([k, l]) => `<option value="${k}" ${f.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+  <p class="muted" id="p-count" aria-live="polite"></p>
+  ${todo.length ? `<details class="card fold" ${ctx.state.todoOpen ? 'open' : ''} id="p-todo"><summary><b>To do</b> <span class="muted">${todo.length} open${late ? ` · <span class="late">${late} due</span>` : ''}</span></summary>${todo.map(todoRow).join('')}</details>` : ''}
+  ${orders ? `<p class="muted">Wholesale orders so far: <b>${usd(orders)}</b></p>` : ''}
+  <div class="card list"><table><thead><tr><th>Name</th><th class="hide-sm">${kind === 'person' ? 'Instagram' : 'Contact'}</th><th>Last discussion</th><th>Status</th></tr></thead><tbody id="p-rows"></tbody></table></div>`;
+  const $ = (s) => m.querySelector(s);
+  const draw = () => {
+    const list = shown(); const pool = all.filter((p) => matches(p, true));
+    $('#p-chips').innerHTML = chips('st', [['', 'All', pool.length], ...Object.entries(L.status).map(([k, l]) => [k, l, pool.filter((p) => p.status === k).length]).filter(([k, , n]) => n || f.status === k)], f.status);
+    m.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => { f.status = b.dataset.st; draw(); }; });
+    $('#p-rows').innerHTML = list.map(row).join('') || `<tr><td colspan="4" class="muted">${all.length ? 'Nothing matches these filters.' : `Nothing here yet. Use “Add ${L.one}” to start.`}</td></tr>`;
+    const filtered = f.q || f.status || facets.some((x) => f[x.key]);
+    $('#p-count').innerHTML = `Showing ${list.length} of ${all.length}${filtered ? ' · <button class="linkish" id="p-clear">Clear filters</button>' : ''}`;
+    if (filtered) $('#p-clear').onclick = () => { filters[kind] = { sort: f.sort }; ctx.render(); };
+    m.querySelectorAll('#p-rows [data-id]').forEach((n) => { n.onclick = (e) => { if (!e.target.closest('a,button')) location.hash = '#/' + L.tab + '/' + n.dataset.id; }; });
+    m.querySelectorAll('[data-emailed]').forEach((b) => { b.onclick = run(async () => {
+      const id = b.dataset.emailed; const day = today();
+      await change(ctx, id, (p) => { p.sent_on = day; if (p.status === 'draft') p.status = 'sent'; });
+      toast('Marked emailed today', 'Undo', () => change(ctx, id, (p) => { p.sent_on = ''; if (p.status === 'sent') p.status = 'draft'; }).catch((e) => toast(e.message)));
+    }); });
+  };
+  draw(); bindTodos(m, ctx);
+  if ($('#p-todo')) $('#p-todo').ontoggle = (e) => { ctx.state.todoOpen = e.target.open; };
   m.querySelectorAll('[data-facet]').forEach((s) => { s.onchange = () => { f[s.dataset.facet] = s.value; draw(); }; });
-  m.querySelector('#p-clear').onclick = () => { filters[kind] = { q: '', status: '' }; ctx.render(); };
-  bind(m); draw();
-  m.querySelector('#p-st').onchange = (e) => { f.status = e.target.value; draw(); };
-  m.querySelector('#p-q').oninput = (e) => { f.q = e.target.value; draw(); };
-  m.querySelector('#p-new').onclick = () => { ctx.state.partner = { name: '', status: Object.keys(L.status)[0] }; ctx.render(); };
-  m.querySelector('#p-csv').onclick = () => download(L, shown(), usd);
+  $('#p-sort').onchange = (e) => { f.sort = e.target.value; draw(); };
+  $('#p-q').oninput = (e) => { f.q = e.target.value; draw(); };
+  $('#p-new').onclick = () => { location.hash = '#/' + L.tab + '/new'; };
+  $('#p-csv').onclick = () => download(L, shown());
 }
 
-function download(L, items, usd) {
+function download(L, items) {
   // A leading = + - @ would be run as a formula by spreadsheet apps, so those cells get a quote mark.
   const cell = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const rows = items.map((p) => L.csv.map((k) => cell(k === 'status' ? L.status[p.status] : k === 'order_count' ? (p.orders || []).length : k === 'order_total' ? usd(total(p)) : k === 'shipments' ? shipments(p) : p[k])).join(','));
@@ -127,9 +185,17 @@ function download(L, items, usd) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+// ---------------- one entry ----------------
+// Opens an entry from the address bar: a number, or "new".
+export function openEntry(kind, id, partners) {
+  if (id === 'new') return { kind, name: '', status: Object.keys(LISTS[kind].status)[0] };
+  const p = partners.find((x) => x.kind === kind && x.id === Number(id)); if (!p) return null;
+  const c = structuredClone(p); c.comms = newest(c.comms);
+  if (c.actions) c.actions.sort((a, b) => !!a.done - !!b.done || (a.due || '9999').localeCompare(b.due || '9999'));
+  return c;
+}
 function editor(m, kind, L, ctx) {
-  const { esc, api, toast, run, dollarsToCents } = ctx;
-  const p = ctx.state.partner;
+  const { state, api } = ctx; const p = state.partner;
   const control = (attr, type, value, options) => {
     if (type === 'area') return `<textarea ${attr}>${esc(value)}</textarea>`;
     if (type === 'select') return `<select ${attr}>${[...new Set(['', ...options, value || ''])].map((o) => `<option value="${esc(o)}" ${o === (value || '') ? 'selected' : ''}>${esc(o || '—')}</option>`).join('')}</select>`;
@@ -137,33 +203,56 @@ function editor(m, kind, L, ctx) {
     if (type === 'money') return `<input ${attr} inputmode="decimal" value="${value ? (value / 100).toFixed(2) : ''}">`;
     return `<input ${attr} type="${type || 'text'}" value="${esc(value || '')}">`;
   };
-  const field = (attr, [, label, type, options], value) => `<div${type === 'area' ? ' style="grid-column:1/-1"' : ''}><label>${label}</label>${control(attr, type, value, options)}</div>`;
-  const section = ([log, title, addLabel, columns]) => `<h3>${title}</h3><div class="card">${(p[log] || []).map((row, i) => `<div class="grid" data-log="${log}" data-i="${i}" style="border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:6px">${columns.map((c) => field(`data-col="${c[0]}"`, c, row[c[0]])).join('')}<div style="align-self:end"><a href="#" data-rm>Remove</a></div></div>`).join('') || '<p class="muted">Nothing yet.</p>'}
-    <button class="b ghost" data-add="${log}">${addLabel}</button></div>`;
-  m.innerHTML = `<button class="b ghost" id="p-back">← ${L.title}</button>
-  <div class="card" style="margin-top:12px"><div class="grid"><div><label>Name</label><input id="f-name" value="${esc(p.name)}"></div>
-    <div><label>Status</label><select id="f-status">${Object.entries(L.status).map(([k, l]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-    ${L.fields.map((f) => field(`id="f-${f[0]}"`, f, p[f[0]])).join('')}</div>
-    <div class="row" style="margin-top:8px">${p.website ? `<a href="${esc(link(p.website))}" target="_blank" rel="noopener noreferrer">Open website</a>` : ''}${p.instagram ? `<a href="https://www.instagram.com/${encodeURIComponent(handle(p.instagram))}/" target="_blank" rel="noopener noreferrer">Open Instagram</a>` : ''}${p.email ? `<a href="mailto:${esc(p.email)}">Email them</a>` : ''}</div></div>
-  ${newest(p.comms)[0] ? `<div class="card"><b>Last discussion${newest(p.comms)[0].date ? ' · ' + esc(newest(p.comms)[0].date) : ''}</b> ${esc(newest(p.comms)[0].who)}<p style="white-space:pre-wrap;margin:6px 0 0">${esc(newest(p.comms)[0].summary)}</p></div>` : ''}
-  ${L.logs.map(section).join('')}
-  <div class="row" style="margin-top:14px"><button class="b" id="p-save">Save</button>${p.id ? '<button class="b warn" id="p-del">Delete</button>' : ''}</div>`;
+  const field = (attr, [, label, type, options], value) => `<div${type === 'area' ? ' style="grid-column:1/-1"' : ''}><label>${label}${control(attr, type, value, options)}</label></div>`;
+  const line = (r, sum) => { const [d, main, side] = sum(r); return `<span class="d">${/^\d{4}-/.test(d || '') ? esc(when(d)) : esc(d || '')}</span><span class="t">${esc(main) || '<i>Empty. Click to fill in.</i>'}</span><span class="s">${esc(side || '')}</span>`; };
+  const summary = (log, r, sum) => { if (log === 'actions' && r.task) return `<span class="d tick"><input type="checkbox" data-done="${p.id}" data-task="${esc(r.task)}" data-due="${esc(r.due || '')}" ${r.done ? 'checked' : ''} aria-label="Done: ${esc(r.task)}"><span class="${!r.done && r.due && daysAway(r.due) < 0 ? 'late' : ''}">${esc(sum(r)[0])}</span></span>${line(r, sum).replace(/^<span class="d">.*?<\/span>/, '')}`; if (log !== 'comms') return line(r, sum); return `<span class="d">${esc(when(r.date) || 'No date')}</span><span class="t">${r.who ? `<b>${esc(r.who)}</b> ` : ''}${esc(r.summary) || (r.who ? '' : '<i>Empty. Click to fill in.</i>')}</span><span class="s"></span>`; };
+  const section = ([log, title, addLabel, columns, sum]) => { const rows = p[log] || [];
+    return `<section class="card"><div class="head"><h2>${title}${rows.length ? ` <span class="muted">${rows.length}</span>` : ''}</h2><button class="b ghost sm" data-add="${log}">${addLabel}</button></div>
+    ${rows.map((r, i) => `<details class="log ${r.done ? 'done' : ''}" data-log="${log}" data-i="${i}" ${r._open ? 'open' : ''}><summary>${summary(log, r, sum)}</summary><div class="grid">${columns.map((c) => field(`data-col="${c[0]}"`, c, r[c[0]])).join('')}</div><button class="linkish late" data-rm>Remove</button></details>`).join('') || ''}</section>`; };
+  const facts = [p.contact, p.phone && `<a href="tel:${esc(p.phone.replace(/[^+\d]/g, ''))}">${esc(p.phone)}</a>`, p.email && `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`, p.website && `<a href="${esc(link(p.website))}" target="_blank" rel="noopener noreferrer">Website</a>`, p.instagram && `<a href="https://www.instagram.com/${encodeURIComponent(handle(p.instagram))}/" target="_blank" rel="noopener noreferrer">@${esc(handle(p.instagram))}</a>`].map((x, i) => (x && i === 0 ? esc(x) : x)).filter(Boolean);
+  const keys = (kind === 'maker' ? [['activity', 'Right now'], ['moq', 'Minimum order'], ['unit_price', 'Unit price'], ['sample_cost', 'Sample cost'], ['lead_time', 'Lead time']] : kind === 'person' ? [['size', 'Size'], ['height', 'Height'], ['stylist', 'Stylist'], ['address', 'Mailing address']] : [['sent_on', 'Email sent'], ['replied_on', 'They replied']]).concat([['follow_up_on', 'Follow up'], ['notes', 'Notes']]).filter(([k]) => p[k]);
+  m.innerHTML = `<a class="crumb" href="#/${L.tab}">← ${L.title}</a>
+  <div class="head"><div><h1>${p.id ? esc(p.name) : 'New ' + L.one}</h1><div class="muted">${esc(short(L.sub(p), 160))}</div></div>
+    <label class="inline">Status <select id="f-status">${Object.entries(L.status).map(([k, l]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+  ${facts.length ? `<p class="facts">${facts.join('<i>·</i>')}</p>` : ''}
+  ${keys.length && p.id ? `<dl class="card keys">${keys.map(([k, l]) => `<div${k === 'notes' ? ' class="wide"' : ''}><dt>${l}</dt><dd>${esc(/_on$/.test(k) ? when(p[k]) : p[k])}</dd></div>`).join('')}</dl>` : ''}
+  ${p.id ? `<section class="card quick"><h2>Log an update</h2><textarea id="q-text" placeholder="What happened? e.g. Called them, samples ship Friday" aria-label="What happened"></textarea>
+    <div class="grid"><label>With<input id="q-who" value="${esc(p.contact)}"></label><label>Date<input id="q-date" type="date" value="${today()}"></label><label>Next step (optional)<input id="q-next" placeholder="e.g. Send sizes"></label><label>Next step due<input id="q-due" type="date"></label></div>
+    <button class="b" id="q-save">Save update</button></section>` : ''}
+  ${p.id ? L.logs.map(section).join('') : ''}
+  <details class="card fold" id="p-details" ${!p.id || state.detailsOpen ? 'open' : ''}><summary><b>${p.id ? 'Edit contact and details' : 'Details'}</b></summary><div class="grid"><div><label>Name<input id="f-name" value="${esc(p.name)}"></label></div>${L.fields.map((f) => field(`id="f-${f[0]}"`, f, p[f[0]])).join('')}</div>
+    ${p.id ? '<button class="b warn" id="p-del" style="margin-top:14px">Delete this entry</button>' : ''}</details>
+  <div class="savebar" ${p.id ? '' : 'data-always="1"'}><span>${p.id ? 'You have unsaved changes' : ''}</span>${p.id ? '<button class="b ghost" id="p-undo">Discard</button>' : ''}<button class="b" id="p-save">Save</button></div>`;
   const $ = (s) => m.querySelector(s);
   // Copy what is typed back into the entry, so adding or removing a row never loses anything.
   const read = () => {
     p.name = $('#f-name').value; p.status = $('#f-status').value;
     L.fields.forEach(([k]) => { p[k] = $('#f-' + k).value; });
-    L.logs.forEach(([log, , , columns]) => {
-      p[log] = [...m.querySelectorAll(`[data-log="${log}"]`)].map((el) => Object.fromEntries(columns.map(([c, , type]) => {
+    if (p.id) L.logs.forEach(([log, , , columns]) => {
+      p[log] = [...m.querySelectorAll(`[data-log="${log}"]`)].map((el) => Object.fromEntries([['_open', el.open], ...columns.map(([c, , type]) => {
         const input = el.querySelector(`[data-col="${c}"]`);
         return [c, type === 'check' ? input.checked : type === 'money' ? dollarsToCents(input.value) : input.value];
-      })));
+      })]));
     });
   };
-  const back = () => { ctx.state.partner = null; ctx.reload(); };
-  $('#p-back').onclick = back;
-  $('#p-save').onclick = run(async () => { read(); await api('/partners', { kind, item: p }); toast('Saved'); back(); });
-  if ($('#p-del')) $('#p-del').onclick = run(async () => { if (!confirm('Delete ' + p.name + '?')) return; await api('/partners/' + p.id, undefined, 'DELETE'); back(); });
-  m.querySelectorAll('[data-add]').forEach((b) => { b.onclick = () => { read(); (p[b.dataset.add] ||= []).push({}); ctx.render(); }; });
-  m.querySelectorAll('[data-rm]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); read(); const el = a.closest('[data-log]'); p[el.dataset.log].splice(Number(el.dataset.i), 1); ctx.render(); }; });
+  // A half-typed update must survive when a row is added or removed below it.
+  const redraw = (fn) => { const keep = ['q-text', 'q-who', 'q-date', 'q-next', 'q-due'].map((id) => [id, $('#' + id) && $('#' + id).value]); read(); fn(); state.dirty = true; ctx.render(); keep.forEach(([id, v]) => { const el = m.querySelector('#' + id); if (el) el.value = v; }); };
+  const save = async (msg) => { const r = await api('/partners', { kind, item: p }); state.dirty = false; state.partner = null; toast(msg); if (p.id) await ctx.reload(); else location.hash = '#/' + L.tab + '/' + r.id; };
+  // Text left in the "Log an update" box is saved too, so pressing either button never loses it.
+  const takeNote = () => {
+    if (!p.id) return false; const text = $('#q-text').value.trim(); const next = $('#q-next').value.trim(); if (!text && !next) return false;
+    if (text) p.comms = [{ date: $('#q-date').value || today(), who: $('#q-who').value, summary: text }, ...(p.comms || [])];
+    if (next) p.actions = [...(p.actions || []), { task: next, owner: 'Jaire', due: $('#q-due').value, done: false }];
+    return true;
+  };
+  bindTodos(m, ctx);
+  $('#p-details').ontoggle = (e) => { if (p.id) state.detailsOpen = e.target.open; };
+  $('#p-save').onclick = run(async () => { read(); takeNote(); await save('Saved'); });
+  if (p.id) {
+    $('#q-save').onclick = run(async () => { read(); if (!takeNote()) throw new Error('Type what happened, or a next step.'); await save('Update saved'); });
+    $('#p-undo').onclick = () => { state.dirty = false; state.partner = null; ctx.reopen(); };
+    $('#p-del').onclick = run(async () => { if (!confirm('Delete ' + p.name + '? This cannot be undone.')) return; await api('/partners/' + p.id, undefined, 'DELETE'); state.dirty = false; location.hash = '#/' + L.tab; });
+  }
+  m.querySelectorAll('[data-add]').forEach((b) => { b.onclick = () => redraw(() => { const log = b.dataset.add; const has = L.logs.find((l) => l[0] === log)[3].some(([c]) => c === 'date'); p[log] = [{ _open: true, ...(has ? { date: today() } : {}) }, ...(p[log] || [])]; }); });
+  m.querySelectorAll('[data-rm]').forEach((a) => { a.onclick = () => redraw(() => { const el = a.closest('[data-log]'); p[el.dataset.log].splice(Number(el.dataset.i), 1); }); });
 }

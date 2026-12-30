@@ -273,6 +273,25 @@ on('GET', '/admin/summary', async ({ db, env }) => {
   });
 }, { admin: true });
 
+// The newest shop activity, for the updates feed on the admin home page.
+on('GET', '/admin/activity', async ({ db }) => {
+  const rows = async (sql) => (await db.prepare(sql).all()).results;
+  const events = [];
+  const add = (type, at, title, text, code) => { if (at) events.push({ type, at, title, text, code: code || '' }); };
+  for (const o of await rows('SELECT code, name, status, total_cents, tracking_number, created_at, paid_at, shipped_at FROM orders ORDER BY id DESC LIMIT 40')) {
+    const total = '$' + (o.total_cents / 100).toFixed(2);
+    add('order', o.created_at, o.code, 'New order from ' + o.name + ', ' + total, o.code);
+    add('order', o.paid_at, o.code, 'Paid, ' + total, o.code);
+    add('order', o.shipped_at, o.code, 'Shipped to ' + o.name + (o.tracking_number ? ', tracking ' + o.tracking_number : ''), o.code);
+  }
+  for (const p of await rows("SELECT sender, amount_cents, received_at FROM payments WHERE status = 'unmatched' ORDER BY id DESC LIMIT 20")) add('payment', p.received_at, 'Payment to check', '$' + (p.amount_cents / 100).toFixed(2) + (p.sender ? ' from ' + p.sender : ''));
+  for (const c of await rows('SELECT email, created_at FROM customers ORDER BY id DESC LIMIT 20')) add('customer', c.created_at, 'New points member', c.email);
+  for (const s of await rows('SELECT email, created_at FROM subscribers ORDER BY created_at DESC LIMIT 20')) add('customer', s.created_at, 'Joined the email list', s.email);
+  for (const n of await rows('SELECT n.email, n.created_at, COALESCE(p.name, n.product) product FROM notify_requests n LEFT JOIN products p ON p.key = n.product ORDER BY n.id DESC LIMIT 20')) add('customer', n.created_at, 'Wants to know when it is back', n.product + ', ' + n.email);
+  events.sort((a, b) => b.at.localeCompare(a.at));
+  return json({ events: events.slice(0, 80) });
+}, { admin: true });
+
 // ---- products ----
 on('GET', '/admin/products', async ({ db }) => json({ products: await listProducts(db, { includeHidden: true }) }), { admin: true });
 on('PUT', '/admin/products/:key', async ({ db, params, body }) => {
@@ -316,7 +335,8 @@ on('GET', '/admin/orders', async ({ db, url }) => {
   const status = url.searchParams.get('status');
   const q = (url.searchParams.get('q') || '').trim();
   let sql = 'SELECT * FROM orders'; const args = []; const where = [];
-  if (status && status !== 'all') { where.push('status = ?'); args.push(status); }
+  if (status === 'open') where.push("status IN ('awaiting_payment', 'paid', 'ready_for_pickup')");
+  else if (status && status !== 'all') { where.push('status = ?'); args.push(status); }
   if (q) { where.push('(code LIKE ? OR email LIKE ? OR name LIKE ?)'); args.push('%' + q + '%', '%' + q + '%', '%' + q + '%'); }
   if (where.length) sql += ' WHERE ' + where.join(' AND ');
   sql += ' ORDER BY id DESC LIMIT 200';
@@ -421,7 +441,7 @@ on('GET', '/admin/subscribers.csv', async ({ db }) => {
   return new Response(csv, { headers: { 'content-type': 'text/csv', 'content-disposition': 'attachment; filename="wadadli-subscribers.csv"' } });
 }, { admin: true });
 on('GET', '/admin/notify', async ({ db }) => {
-  const { results } = await db.prepare('SELECT product, COUNT(*) n, GROUP_CONCAT(email, ", ") emails FROM notify_requests WHERE notified = 0 GROUP BY product').all();
+  const { results } = await db.prepare("SELECT product, COUNT(*) n, GROUP_CONCAT(email, ', ') emails FROM notify_requests WHERE notified = 0 GROUP BY product").all();
   return json({ requests: results });
 }, { admin: true });
 
@@ -455,8 +475,8 @@ const PARTNER_FIELDS = {
 };
 // The dated histories on each entry, and what type each column is.
 const PARTNER_LOGS = {
-  stockist: { orders: { date: 'date', items: 'text', qty: 'int', total_cents: 'int', paid: 'bool' }, comms: { date: 'date', who: 'text', summary: 'long' } },
-  person: { sends: { sent_on: 'date', delivered_on: 'date', items: 'long', tracking: 'text', value: 'text', note: 'text' }, comms: { date: 'date', who: 'text', summary: 'long' } },
+  stockist: { actions: { task: 'text', owner: 'text', due: 'date', done: 'bool' }, orders: { date: 'date', items: 'text', qty: 'int', total_cents: 'int', paid: 'bool' }, comms: { date: 'date', who: 'text', summary: 'long' } },
+  person: { actions: { task: 'text', owner: 'text', due: 'date', done: 'bool' }, sends: { sent_on: 'date', delivered_on: 'date', items: 'long', tracking: 'text', value: 'text', note: 'text' }, comms: { date: 'date', who: 'text', summary: 'long' } },
   maker: {
     actions: { task: 'text', owner: 'text', due: 'date', done: 'bool' },
     samples: { date: 'date', item: 'text', stage: 'text', cost: 'text', note: 'long' },
@@ -483,9 +503,9 @@ function partnerInput(kind, p) {
   return { name, status, data: JSON.stringify(data) };
 }
 on('GET', '/admin/partners', async ({ db, url }) => {
-  const kind = partnerKind(url.searchParams.get('kind'));
+  const kind = url.searchParams.get('kind') === 'all' ? '' : partnerKind(url.searchParams.get('kind'));
   await partnersTable(db);
-  const { results } = await db.prepare('SELECT * FROM partners WHERE kind = ? ORDER BY name COLLATE NOCASE').bind(kind).all();
+  const { results } = await db.prepare("SELECT * FROM partners WHERE ? IN ('', kind) ORDER BY name COLLATE NOCASE").bind(kind).all();
   return json({ items: results.map(partnerRow) });
 }, { admin: true });
 on('POST', '/admin/partners', async ({ db, body }) => {
@@ -504,9 +524,14 @@ on('POST', '/admin/partners', async ({ db, body }) => {
   const id = Number(body.item && body.item.id) || 0;
   const clash = await db.prepare('SELECT id FROM partners WHERE kind = ? AND name = ? COLLATE NOCASE AND id != ?').bind(kind, p.name, id).first();
   if (clash) fail('That name is already on the list.');
+  if (id && body.item.updated_at) { // someone (or another tab) saved this entry after it was opened here
+    const cur = await db.prepare('SELECT updated_at FROM partners WHERE id = ?').bind(id).first();
+    if (cur && cur.updated_at !== body.item.updated_at) fail('This entry was changed somewhere else. Copy anything new you typed, press Discard, then add it again.', 409);
+  }
   if (id) await db.prepare("UPDATE partners SET name = ?, status = ?, data = ?, updated_at = datetime('now') WHERE id = ? AND kind = ?").bind(p.name, p.status, p.data, id, kind).run();
   else await db.prepare('INSERT INTO partners (kind, name, status, data) VALUES (?, ?, ?, ?)').bind(kind, p.name, p.status, p.data).run();
-  return json({ ok: true });
+  const row = await db.prepare('SELECT id FROM partners WHERE kind = ? AND name = ?').bind(kind, p.name).first();
+  return json({ ok: true, id: row.id });
 }, { admin: true });
 on('DELETE', '/admin/partners/:id', async ({ db, params }) => {
   await partnersTable(db);
