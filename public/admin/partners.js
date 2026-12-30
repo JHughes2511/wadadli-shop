@@ -7,7 +7,7 @@ const ACTIONS = ['actions', 'Action items', 'Add action', [['task', 'What needs 
 const SIZES = [['jacket_size', 'Jacket size'], ['shirt_size', 'Shirt size'], ['hoodie_size', 'Hoodie size'], ['jeans_size', 'Jeans size (e.g. 32x32)'], ['trousers_size', 'Trousers size (e.g. 32x32)'], ['shoe_size', 'Shoe size (e.g. US 10)']];
 export const LISTS = {
   stockist: {
-    title: 'Stockists', one: 'store', tab: 'stockists', sort: 'name',
+    title: 'Stockists', one: 'store', tab: 'stockists', sort: 'next',
     status: { draft: 'Draft', sent: 'Sent', replied: 'Replied', interested: 'Interested', ordering: 'Ordering', passed: 'Passed' },
     fields: [['contact', 'Contact person'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['website', 'Website'], ['city', 'City'], ['country', 'Country'], ['sent_on', 'Email sent on', 'date'], ['replied_on', 'They replied on', 'date'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes (terms, samples, line sheet…)', 'area']],
     logs: [ACTIONS, COMMS, ['orders', 'Orders from this store', 'Add order', [['date', 'Date', 'date'], ['items', 'Items and sizes'], ['qty', 'Quantity', 'number'], ['total_cents', 'Wholesale total ($)', 'money'], ['paid', 'Paid', 'check']], (r) => [r.date, r.items, [r.total_cents && usd(r.total_cents), r.paid ? 'paid' : 'not paid'].filter(Boolean).join(' · ')]]],
@@ -15,7 +15,7 @@ export const LISTS = {
     csv: ['name', 'status', 'contact', 'email', 'phone', 'website', 'city', 'country', 'sent_on', 'replied_on', 'follow_up_on', 'order_count', 'order_total', 'notes']
   },
   maker: {
-    title: 'Manufacturers', one: 'manufacturer', tab: 'makers', sort: 'recent',
+    title: 'Manufacturers', one: 'manufacturer', tab: 'makers', sort: 'next',
     status: { researching: 'Researching', contacted: 'Contacted', replied: 'Replied', sampling: 'Sampling', approved: 'Approved', not_a_fit: 'Not a fit' },
     fields: [['activity', 'Active or pending?', 'select', ['', 'Active', 'Pending (waiting on them)', 'Pending (waiting on us)', 'Inactive']], ['contact', 'Contact person'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['website', 'Website'], ['region', 'Region (e.g. Japan, Portugal)'], ['location', 'Location (city / address)'], ['makes', 'What they can produce', 'area'], ['details', 'Site details (fabrics, methods, capabilities)', 'area'], ['moq', 'Minimum order'], ['sample_cost', 'Sample cost'], ['unit_price', 'Unit price'], ['lead_time', 'Lead time'], ['contacted_on', 'First contacted on', 'date'], ['replied_on', 'They replied on', 'date'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes', 'area']],
     logs: [
@@ -28,7 +28,7 @@ export const LISTS = {
     csv: ['name', 'status', 'contact', 'email', 'phone', 'website', 'region', 'location', 'makes', 'details', 'moq', 'sample_cost', 'unit_price', 'lead_time', 'contacted_on', 'replied_on', 'follow_up_on', 'notes']
   },
   person: {
-    title: 'Models & Influencers', one: 'person', tab: 'people', sort: 'name',
+    title: 'Models & Influencers', one: 'person', tab: 'people', sort: 'next',
     status: { prospect: 'To contact', contacted: 'Contacted', to_send: 'To send', sent: 'Sent', delivered: 'Delivered', posted: 'Posted', passed: 'Passed' },
     fields: [['role', 'Type', 'select', ['', 'Model', 'Influencer', 'Both', 'Stylist', 'Athlete', 'Photographer / film', 'Creative']], ['sport', 'Type of athlete (pick or type your own)', 'pick', ['Skater', 'Basketball player', 'Basketball coach', 'Football player', 'Soccer player', 'Baseball player', 'Tennis player', 'Pickleball player', 'Padel player', 'Runner', 'Track athlete', 'Boxer', 'Golfer', 'Surfer', 'Cyclist', 'Swimmer']], ['audience', 'Followers'], ['audience_on', 'Followers checked on', 'date'], ['content', 'What they create', 'area'], ['why', 'Why connect with them', 'area'], ['instagram', 'Instagram'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['stylist', 'Stylist'], ['stylist_instagram', 'Stylist Instagram'], ['height', 'Height'], ['size', 'Usual size'], ...SIZES, ['address', 'Mailing address', 'area'], ['location', 'Location'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes', 'area']],
     logs: [ACTIONS, COMMS, ['sends', 'Product sent', 'Add shipment', [['sent_on', 'Sent', 'date'], ['delivered_on', 'Delivered', 'date'], ['items', 'Items and sizes', 'area'], ['tracking', 'Tracking number'], ['value', 'Value'], ['note', 'Notes (posts, feedback)']], (r) => [r.delivered_on || r.sent_on, r.items, [r.delivered_on ? 'delivered' : r.sent_on ? 'sent' : 'not sent', r.tracking && 'tracking ' + r.tracking].filter(Boolean).join(' · ')]]],
@@ -59,7 +59,7 @@ const latest = (p, k) => (p.sends || []).map((s) => s[k]).filter(Boolean).sort()
 const shipments = (p) => (p.sends || []).map((s) => [s.sent_on, s.delivered_on && 'delivered ' + s.delivered_on, s.items, s.tracking && 'tracking ' + s.tracking, s.value].filter(Boolean).join(', ')).join(' | ');
 const link = (u) => (/^https?:\/\//i.test(u) ? u : 'https://' + u);
 const closed = (p) => ['passed', 'not_a_fit'].includes(p.status);
-const openActions = (p) => (p.actions || []).filter((a) => !a.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+const openActions = (p) => (p.actions || []).filter((a) => !a.done).sort((a, b) => urgency(a.due) - urgency(b.due) || (a.due || '9999').localeCompare(b.due || '9999'));
 const total = (p) => (p.orders || []).reduce((n, o) => n + (o.total_cents || 0), 0);
 export const pill = (p) => `<span class="pill tone ${TONE[p.status]}">${LISTS[p.kind].status[p.status]}</span>`;
 // The last day anything happened with someone (never a future date).
@@ -67,13 +67,19 @@ const lastActive = (p) => [p.contacted_on, p.sent_on, p.replied_on, latest(p, 's
 
 // The last day we were in touch: the newest note, or the emailed / contacted / replied dates.
 const lastContact = (p) => [p.contacted_on, p.sent_on, p.replied_on, ...(p.comms || []).map((c) => c.date)].filter((d) => d && d <= today()).sort().pop() || '';
-// Open action items and follow-ups, longest since last contact first (never contacted go last). Used on Home and on each list.
-export function todoList(partners) {
+// Due today comes first, then overdue, then everything else.
+const urgency = (due) => (!due || daysAway(due) > 0 ? 2 : daysAway(due) === 0 ? 0 : 1);
+// How long since we were in touch: the "Last contact" filter on each list.
+const CONTACTED = { today: ['Today', (n) => n === 0], week: ['Last 7 days', (n) => n < 7], month: ['Last 30 days', (n) => n < 30], older: ['Over 30 days ago', (n) => n >= 30 && n < Infinity], never: ['No contact yet', (n) => n === Infinity] };
+const sinceContact = (p) => { const d = lastContact(p); return d ? -daysAway(d) : Infinity; };
+// Open action items and follow-ups. Due today and overdue stay on top; the rest go by last contact, oldest or newest first
+// (never contacted go last). Used on Home and on each list.
+export function todoList(partners, order = 'oldest') {
   return partners.filter((p) => !closed(p)).flatMap((p) => {
     const acts = (p.actions || []).map((a, i) => ({ p, i, task: a.task, owner: a.owner, due: a.due, done: a.done })).filter((a) => !a.done);
     const covered = !p.follow_up_on || acts.some((a) => a.due === p.follow_up_on);
     return covered ? acts : [...acts, { p, i: -1, task: 'Follow up', owner: '', due: p.follow_up_on }];
-  }).map((t) => ({ ...t, last: lastContact(t.p) })).sort((a, b) => (a.last || '9999').localeCompare(b.last || '9999') || a.p.name.localeCompare(b.p.name) || (a.due || '9999').localeCompare(b.due || '9999'));
+  }).map((t) => ({ ...t, last: lastContact(t.p) })).sort((a, b) => urgency(a.due) - urgency(b.due) || (order === 'newest' ? b.last.localeCompare(a.last) : 0) || (a.last || '9999').localeCompare(b.last || '9999') || a.p.name.localeCompare(b.p.name) || (a.due || '9999').localeCompare(b.due || '9999'));
 }
 const fullDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 export const todoRow = (t) => { const late = t.due && daysAway(t.due) < 0; const soon = t.due && daysAway(t.due) === 0;
@@ -147,6 +153,8 @@ export function partnerView(m, kind, ctx) {
   if (ctx.state.partner) return editor(m, kind, L, ctx);
   const all = ctx.state.partners.filter((p) => p.kind === kind);
   const f = filters[kind]; f.q ||= ''; f.status ||= ''; f.sort ||= L.sort;
+  // The date that matters most: something due today, else the earliest.
+  const nextDate = (p) => (closed(p) ? '' : [p.follow_up_on, ...openActions(p).map((a) => a.due)].filter(Boolean).sort((a, b) => urgency(a) - urgency(b) || a.localeCompare(b))[0]);
   const lastTalk = (p) => {
     const c = newest(p.comms)[0]; const next = openActions(p)[0]; let text;
     if (c) text = `<b>${esc(when(c.date) || 'No date')}</b> ${esc(c.who)}<div class="muted">${esc(short(c.summary, 130))}</div>`;
@@ -159,15 +167,15 @@ export function partnerView(m, kind, ctx) {
     <td class="hide-sm">${kind === 'person' ? (p.instagram ? `<a class="ig" href="https://www.instagram.com/${encodeURIComponent(handle(p.instagram))}/" target="_blank" rel="noopener noreferrer" title="Open on Instagram">@${esc(handle(p.instagram))}</a>` : '') : esc(p.contact)}<div class="muted">${esc(p.email)}</div></td>
     ${kind === 'person' ? `<td class="wide text" data-label="What they create">${esc(p.content)}</td><td class="wide text" data-label="Why connect">${esc(p.why)}</td>` : ''}
     <td class="wide">${lastTalk(p)}</td>
-    <td>${pill(p)}${p.follow_up_on && !closed(p) && daysAway(p.follow_up_on) <= 0 ? ' <span class="pill unmatched">Follow up</span>' : ''}</td></tr>`;
+    <td>${pill(p)}${urgency(nextDate(p)) < 2 ? ` <span class="pill unmatched">${urgency(nextDate(p)) ? 'Overdue' : 'Due today'}</span>` : ''}</td></tr>`;
   const facets = FACETS[kind].map(([key, label, get]) => ({ key, label, get, values: [...new Set(all.flatMap(get))].sort((a, b) => a.localeCompare(b)) })).filter((x) => x.values.length > 1);
   const matches = (p, anyStatus) => {
     const text = (words(p) + ' ' + L.status[p.status]).toLowerCase();
-    return (anyStatus || !f.status || p.status === f.status) && (anyStatus === 'all' || !f.star || p.starred) && facets.every((x) => !f[x.key] || x.get(p).includes(f[x.key]))
+    return (anyStatus || !f.status || p.status === f.status) && (anyStatus === 'all' || !f.star || p.starred) && (!f.contacted || CONTACTED[f.contacted][1](sinceContact(p))) && facets.every((x) => !f[x.key] || x.get(p).includes(f[x.key]))
       && f.q.toLowerCase().split(/\s+/).every((w) => text.includes(w));
   };
-  const order = { name: () => 0, recent: (a, b) => lastActive(b).localeCompare(lastActive(a)), next: (a, b) => (nextDate(a) || '9999').localeCompare(nextDate(b) || '9999') };
-  const nextDate = (p) => [p.follow_up_on, ...openActions(p).map((a) => a.due)].filter(Boolean).sort()[0];
+  const recent = (a, b) => lastContact(b).localeCompare(lastContact(a)) || lastActive(b).localeCompare(lastActive(a));
+  const order = { name: () => 0, recent, next: (a, b) => urgency(nextDate(a)) - urgency(nextDate(b)) || (nextDate(a) || '9999').localeCompare(nextDate(b) || '9999') || (kind === 'maker' ? recent(a, b) : 0) };
   const shown = () => all.filter((p) => matches(p)).sort((a, b) => order[f.sort](a, b) || a.name.localeCompare(b.name));
   const todo = todoList(all); const late = todo.filter((t) => t.due && daysAway(t.due) <= 0).length;
   const orders = kind === 'stockist' ? all.reduce((n, p) => n + total(p), 0) : 0;
@@ -175,7 +183,8 @@ export function partnerView(m, kind, ctx) {
   <div id="p-chips"></div>
   <div class="filters"><div class="search"><input id="p-q" type="search" placeholder="Search name, place or any key word" value="${esc(f.q)}" aria-label="Search ${L.title}"></div>
     ${facets.map((x) => `<select data-facet="${x.key}" aria-label="${x.label}"><option value="">${x.label}</option>${x.values.map((v) => `<option value="${esc(v)}" ${f[x.key] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`).join('')}
-    <select id="p-sort" aria-label="Sort by">${[['name', 'Sort: name'], ['recent', 'Sort: latest activity'], ['next', 'Sort: next due']].map(([k, l]) => `<option value="${k}" ${f.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <select id="p-contacted" aria-label="Last contact"><option value="">Any last contact</option>${Object.entries(CONTACTED).map(([k, [l]]) => `<option value="${k}" ${f.contacted === k ? 'selected' : ''}>${k === 'never' ? l : 'Contact: ' + l.toLowerCase()}</option>`).join('')}</select>
+    <select id="p-sort" aria-label="Sort by">${[['next', 'Sort: due first'], ['recent', 'Sort: recent contact'], ['name', 'Sort: name']].map(([k, l]) => `<option value="${k}" ${f.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
   <p class="muted" id="p-count" aria-live="polite"></p>
   ${todo.length ? `<details class="card fold" ${ctx.state.todoOpen ? 'open' : ''} id="p-todo"><summary><b>To do</b> <span class="muted">${todo.length} open${late ? ` · <span class="late">${late} due</span>` : ''}</span></summary>${todo.map(todoRow).join('')}</details>` : ''}
   ${orders ? `<p class="muted">Wholesale orders so far: <b>${usd(orders)}</b></p>` : ''}
@@ -191,7 +200,7 @@ export function partnerView(m, kind, ctx) {
     }
     m.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => { f.status = b.dataset.st; draw(); }; });
     $('#p-rows').innerHTML = list.map(row).join('') || `<tr><td colspan="6" class="muted">${all.length ? 'Nothing matches these filters.' : `Nothing here yet. Use “Add ${L.one}” to start.`}</td></tr>`;
-    const filtered = f.q || f.status || f.star || facets.some((x) => f[x.key]);
+    const filtered = f.q || f.status || f.star || f.contacted || facets.some((x) => f[x.key]);
     $('#p-count').innerHTML = `Showing ${list.length} of ${all.length}${filtered ? ' · <button class="linkish" id="p-clear">Clear filters</button>' : ''}`;
     if (filtered) $('#p-clear').onclick = () => { filters[kind] = { sort: f.sort }; ctx.render(); };
     m.querySelectorAll('#p-rows [data-id]').forEach((n) => { n.onclick = (e) => { if (!e.target.closest('a,button')) location.hash = '#/' + L.tab + '/' + n.dataset.id; }; });
@@ -201,6 +210,7 @@ export function partnerView(m, kind, ctx) {
   draw(); bindTodos(m, ctx);
   if ($('#p-todo')) $('#p-todo').ontoggle = (e) => { ctx.state.todoOpen = e.target.open; };
   m.querySelectorAll('[data-facet]').forEach((s) => { s.onchange = () => { f[s.dataset.facet] = s.value; draw(); }; });
+  $('#p-contacted').onchange = (e) => { f.contacted = e.target.value; draw(); };
   $('#p-sort').onchange = (e) => { f.sort = e.target.value; draw(); };
   $('#p-q').oninput = (e) => { f.q = e.target.value; draw(); };
   $('#p-new').onclick = () => { location.hash = '#/' + L.tab + '/new'; };

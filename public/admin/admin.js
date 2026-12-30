@@ -192,7 +192,7 @@ function bindSearch() {
 // ---------------- home ----------------
 function vHome(m) {
   const s = state.summary || {}; const sv = s.services || {}; const cfg = state.settings || {};
-  const todo = todoList(state.partners); const dueNow = todo.filter((t) => t.due && daysAway(t.due) <= 0).length;
+  const todo = todoList(state.partners, state.todoOrder); const dueNow = todo.filter((t) => t.due && daysAway(t.due) <= 0).length;
   const waitingOnUs = state.partners.filter((p) => p.activity === 'Pending (waiting on us)' && p.status !== 'not_a_fit').length;
   const tile = (n, label, href, hot, extra = '') => `<a class="stat ${hot && n ? 'hot' : ''}" href="${href}" ${extra}><b>${n || 0}</b>${label}</a>`;
   // What happened: shop events from the server plus dated notes on partners, newest first.
@@ -222,7 +222,7 @@ function vHome(m) {
     ${tile(waitingOnUs, 'Makers waiting on us', '#/makers', true, 'data-waiting')}
   </div>
   <div class="cols">
-    <section class="card" id="todo"><div class="head"><h2>To do <span class="muted">${todo.length || ''}</span></h2>${todo.length > 1 ? '<span class="muted">Oldest contact first</span>' : ''}</div>
+    <section class="card" id="todo"><div class="head"><h2>To do <span class="muted">${todo.length || ''}</span></h2>${todo.length > 1 ? `<select id="todo-order" class="mini" aria-label="To do order">${[['oldest', 'Oldest contact first'], ['newest', 'Most recent contact first']].map(([k, l]) => `<option value="${k}" ${state.todoOrder === k ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}</div>
       ${todo.map(todoRow).join('') || '<p class="muted">Nothing waiting. Next steps you add to a partner show up here.</p>'}
 </section>
     <section class="card feed"><div class="head"><h2>Latest updates ${fresh ? `<span class="badge">${fresh} new</span>` : ''}</h2>${chips('feed', kinds, state.feed)}</div>
@@ -234,6 +234,7 @@ function vHome(m) {
     ${setup.map(([ok, label, help]) => `<div class="check"><span class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '○'}</span><span>${label}${ok ? '' : ` <span class="muted">${help}</span>`}</span></div>`).join('')}
     <p class="muted">${s.customers || 0} points members · ${s.subscribers || 0} on the email list</p></details>`;
   bindTodos(m, ctx);
+  if ($('#todo-order')) $('#todo-order').onchange = (e) => { state.todoOrder = e.target.value; render(); };
   $$('[data-of]').forEach((a) => a.onclick = () => { state.oFilter = a.dataset.of; state.oQuery = ''; });
   $('[data-jump]').onclick = (e) => { e.preventDefault(); $('#todo').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   $('[data-waiting]').onclick = () => setFilter('maker', { activity: 'Pending (waiting on us)' });
