@@ -29,5 +29,5 @@ export function toast(msg, label, onClick) {
 }
 // Runs a click action once, with the button off while it works, and shows any problem as a message.
 export const run = (fn) => async (e) => { const b = e && e.currentTarget; if (b) b.disabled = true; try { await fn(e); } catch (err) { toast(err.message); } if (b && document.body.contains(b)) b.disabled = false; };
-// A row of filter buttons: [[value, label, count]].
-export const chips = (name, list, cur) => `<div class="chips" role="group">${list.map(([k, l, n]) => `<button data-${name}="${esc(k)}" class="${cur === k ? 'on' : ''}" aria-pressed="${cur === k}">${esc(l)}${n == null ? '' : ` <span>${n}</span>`}</button>`).join('')}</div>`;
+// A row of filter buttons: [[value, label, count, colour]].
+export const chips = (name, list, cur) => `<div class="chips" role="group">${list.map(([k, l, n, tone]) => `<button data-${name}="${esc(k)}" class="${cur === k ? 'on' : ''}" aria-pressed="${cur === k}">${tone ? `<i class="tone ${tone}"></i>` : ''}${esc(l)}${n == null ? '' : ` <span>${n}</span>`}</button>`).join('')}</div>`;

@@ -9,7 +9,6 @@ export const LISTS = {
   stockist: {
     title: 'Stockists', one: 'store', tab: 'stockists', sort: 'name',
     status: { draft: 'Draft', sent: 'Sent', replied: 'Replied', interested: 'Interested', ordering: 'Ordering', passed: 'Passed' },
-    pill: { sent: 'shipped', replied: 'coming_soon', interested: 'coming_soon', ordering: 'paid', passed: 'cancelled' },
     fields: [['contact', 'Contact person'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['website', 'Website'], ['city', 'City'], ['country', 'Country'], ['sent_on', 'Email sent on', 'date'], ['replied_on', 'They replied on', 'date'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes (terms, samples, line sheet…)', 'area']],
     logs: [ACTIONS, COMMS, ['orders', 'Orders from this store', 'Add order', [['date', 'Date', 'date'], ['items', 'Items and sizes'], ['qty', 'Quantity', 'number'], ['total_cents', 'Wholesale total ($)', 'money'], ['paid', 'Paid', 'check']], (r) => [r.date, r.items, [r.total_cents && usd(r.total_cents), r.paid ? 'paid' : 'not paid'].filter(Boolean).join(' · ')]]],
     sub: (p) => [p.city, p.country].filter(Boolean).join(', '),
@@ -18,7 +17,6 @@ export const LISTS = {
   maker: {
     title: 'Manufacturers', one: 'manufacturer', tab: 'makers', sort: 'recent',
     status: { researching: 'Researching', contacted: 'Contacted', replied: 'Replied', sampling: 'Sampling', approved: 'Approved', not_a_fit: 'Not a fit' },
-    pill: { contacted: 'shipped', replied: 'coming_soon', sampling: 'coming_soon', approved: 'paid', not_a_fit: 'cancelled' },
     fields: [['activity', 'Active or pending?', 'select', ['', 'Active', 'Pending (waiting on them)', 'Pending (waiting on us)', 'Inactive']], ['contact', 'Contact person'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['website', 'Website'], ['region', 'Region (e.g. Japan, Portugal)'], ['location', 'Location (city / address)'], ['makes', 'What they can produce', 'area'], ['details', 'Site details (fabrics, methods, capabilities)', 'area'], ['moq', 'Minimum order'], ['sample_cost', 'Sample cost'], ['unit_price', 'Unit price'], ['lead_time', 'Lead time'], ['contacted_on', 'First contacted on', 'date'], ['replied_on', 'They replied on', 'date'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes', 'area']],
     logs: [
       ACTIONS, COMMS,
@@ -32,13 +30,14 @@ export const LISTS = {
   person: {
     title: 'Models & Influencers', one: 'person', tab: 'people', sort: 'name',
     status: { prospect: 'To contact', contacted: 'Contacted', to_send: 'To send', sent: 'Sent', delivered: 'Delivered', posted: 'Posted', passed: 'Passed' },
-    pill: { contacted: 'shipped', sent: 'shipped', delivered: 'coming_soon', posted: 'paid', passed: 'cancelled' },
     fields: [['role', 'Type', 'select', ['', 'Model', 'Influencer', 'Both', 'Stylist', 'Athlete', 'Photographer / film', 'Creative']], ['sport', 'Type of athlete (pick or type your own)', 'pick', ['Skater', 'Basketball player', 'Basketball coach', 'Football player', 'Soccer player', 'Baseball player', 'Tennis player', 'Pickleball player', 'Padel player', 'Runner', 'Track athlete', 'Boxer', 'Golfer', 'Surfer', 'Cyclist', 'Swimmer']], ['audience', 'Followers'], ['audience_on', 'Followers checked on', 'date'], ['content', 'What they create', 'area'], ['why', 'Why connect with them', 'area'], ['instagram', 'Instagram'], ['email', 'Email', 'email'], ['phone', 'Phone'], ['stylist', 'Stylist'], ['stylist_instagram', 'Stylist Instagram'], ['height', 'Height'], ['size', 'Usual size'], ...SIZES, ['address', 'Mailing address', 'area'], ['location', 'Location'], ['follow_up_on', 'Follow up on', 'date'], ['notes', 'Notes', 'area']],
     logs: [ACTIONS, COMMS, ['sends', 'Product sent', 'Add shipment', [['sent_on', 'Sent', 'date'], ['delivered_on', 'Delivered', 'date'], ['items', 'Items and sizes', 'area'], ['tracking', 'Tracking number'], ['value', 'Value'], ['note', 'Notes (posts, feedback)']], (r) => [r.delivered_on || r.sent_on, r.items, [r.delivered_on ? 'delivered' : r.sent_on ? 'sent' : 'not sent', r.tracking && 'tracking ' + r.tracking].filter(Boolean).join(' · ')]]],
     sub: (p) => [p.role, p.sport, p.audience && p.audience + ' followers', p.location].filter(Boolean).join(' · '),
     csv: ['name', 'status', 'role', 'sport', 'audience', 'audience_on', 'content', 'why', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', ...SIZES.map(([k]) => k), 'address', 'location', 'shipments', 'follow_up_on', 'notes']
   }
 };
+// One colour per status, meaning the same thing on every list (green = the goal, grey = not started).
+const TONE = { draft: 'grey', prospect: 'grey', researching: 'grey', contacted: 'blue', replied: 'yellow', to_send: 'orange', interested: 'orange', sent: 'purple', sampling: 'purple', delivered: 'teal', posted: 'green', ordering: 'green', approved: 'green', passed: 'off', not_a_fit: 'off' };
 export const TAB_KINDS = { stockists: 'stockist', makers: 'maker', people: 'person' };
 export const entryLink = (p) => '#/' + LISTS[p.kind].tab + '/' + p.id;
 const filters = { stockist: {}, maker: {}, person: {} };
@@ -62,7 +61,7 @@ const link = (u) => (/^https?:\/\//i.test(u) ? u : 'https://' + u);
 const closed = (p) => ['passed', 'not_a_fit'].includes(p.status);
 const openActions = (p) => (p.actions || []).filter((a) => !a.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
 const total = (p) => (p.orders || []).reduce((n, o) => n + (o.total_cents || 0), 0);
-export const pill = (p) => `<span class="pill ${LISTS[p.kind].pill[p.status] || ''}">${LISTS[p.kind].status[p.status]}</span>`;
+export const pill = (p) => `<span class="pill tone ${TONE[p.status]}">${LISTS[p.kind].status[p.status]}</span>`;
 // The last day anything happened with someone (never a future date).
 const lastActive = (p) => [p.contacted_on, p.sent_on, p.replied_on, latest(p, 'sent_on'), latest(p, 'delivered_on'), ...['comms', 'samples', 'orders'].flatMap((k) => (p[k] || []).map((x) => x.date))].filter((d) => d && d <= today()).sort().pop() || '';
 
@@ -126,7 +125,7 @@ export function partnerEvents(partners) {
 }
 export const pipeline = (partners) => Object.entries(LISTS).map(([kind, L]) => {
   const all = partners.filter((p) => p.kind === kind);
-  return `<div class="card pipe"><a href="#/${L.tab}" data-pipe="${kind}:"><b>${L.title}</b><span class="muted">${all.length}</span></a>${Object.entries(L.status).map(([k, l]) => { const n = all.filter((p) => p.status === k).length; return n ? `<a href="#/${L.tab}" data-pipe="${kind}:${k}"><span>${l}</span><span class="bar"><i style="width:${Math.round(100 * n / all.length)}%"></i></span><b>${n}</b></a>` : ''; }).join('')}</div>`;
+  return `<div class="card pipe"><a href="#/${L.tab}" data-pipe="${kind}:"><b>${L.title}</b><span class="muted">${all.length}</span></a>${Object.entries(L.status).map(([k, l]) => { const n = all.filter((p) => p.status === k).length; return n ? `<a href="#/${L.tab}" data-pipe="${kind}:${k}"><span>${l}</span><span class="bar tone ${TONE[k]}"><i style="width:${Math.round(100 * n / all.length)}%"></i></span><b>${n}</b></a>` : ''; }).join('')}</div>`;
 }).join('');
 
 // ---------------- a list ----------------
@@ -171,7 +170,7 @@ export function partnerView(m, kind, ctx) {
   const $ = (s) => m.querySelector(s);
   const draw = () => {
     const list = shown(); const pool = all.filter((p) => matches(p, true));
-    $('#p-chips').innerHTML = chips('st', [['', 'All', pool.length], ...Object.entries(L.status).map(([k, l]) => [k, l, pool.filter((p) => p.status === k).length]).filter(([k, , n]) => n || f.status === k)], f.status);
+    $('#p-chips').innerHTML = chips('st', [['', 'All', pool.length], ...Object.entries(L.status).map(([k, l]) => [k, l, pool.filter((p) => p.status === k).length, TONE[k]]).filter(([k, , n]) => n || f.status === k)], f.status);
     m.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => { f.status = b.dataset.st; draw(); }; });
     $('#p-rows').innerHTML = list.map(row).join('') || `<tr><td colspan="6" class="muted">${all.length ? 'Nothing matches these filters.' : `Nothing here yet. Use “Add ${L.one}” to start.`}</td></tr>`;
     const filtered = f.q || f.status || facets.some((x) => f[x.key]);

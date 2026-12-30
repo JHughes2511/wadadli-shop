@@ -106,6 +106,10 @@
   .pill.awaiting_payment { background: #fff3cd; } .pill.paid { background: #d1e7dd; } .pill.shipped, .pill.ready_for_pickup { background: #cfe2ff; }
   .pill.cancelled, .pill.expired { background: #eee; color: #777; } .pill.unmatched { background: #f8d7da; } .pill.matched { background: #d1e7dd; }
   .pill.active { background: #d1e7dd; } .pill.sold_out { background: #f8d7da; } .pill.coming_soon { background: #fff3cd; } .pill.hidden { background: #eee; }
+  .tone.grey { --bg: #e4e4e0; --ink: #3f3f3b; --dot: #8a8a84; } .tone.blue { --bg: #d3e4fd; --ink: #0b3d82; --dot: #2f74d0; } .tone.yellow { --bg: #fdedb0; --ink: #5c4500; --dot: #d9a400; }
+  .tone.orange { --bg: #ffdcc0; --ink: #7a3300; --dot: #e8741c; } .tone.purple { --bg: #e5d9fb; --ink: #48208f; --dot: #7c4dcc; } .tone.teal { --bg: #c5ecea; --ink: #0a4f4c; --dot: #17938d; }
+  .tone.green { --bg: #c4e9cd; --ink: #0f4d23; --dot: #2a9348; } .tone.off { --bg: #f7d9d6; --ink: #7d211a; --dot: #c2554c; }
+  .pill.tone { background: var(--bg); color: var(--ink); font-weight: 600; } .chips i.tone { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--dot); margin-right: 6px; } .bar.tone i { background: var(--dot); }
   table { width: 100%; border-collapse: collapse; }
   td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; vertical-align: top; font-size: 14px; }
   .prod { display: flex; gap: 12px; align-items: center; text-decoration: none; padding: 7px 0; border-bottom: 1px solid #f0f0f0; } .prod:hover b { text-decoration: underline; }
