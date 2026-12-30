@@ -471,7 +471,7 @@ const PARTNER_STATUS = { stockist: ['draft', 'sent', 'replied', 'interested', 'o
 const PARTNER_FIELDS = {
   stockist: ['contact', 'email', 'phone', 'website', 'city', 'country', 'sent_on', 'replied_on', 'follow_up_on', 'notes'],
   maker: ['activity', 'contact', 'email', 'phone', 'website', 'region', 'location', 'makes', 'details', 'moq', 'sample_cost', 'unit_price', 'lead_time', 'contacted_on', 'replied_on', 'follow_up_on', 'notes'],
-  person: ['role', 'sport', 'content', 'why', 'audience', 'audience_on', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', 'jacket_size', 'shirt_size', 'hoodie_size', 'jeans_size', 'trousers_size', 'shoe_size', 'address', 'location', 'follow_up_on', 'notes']
+  person: ['role', 'sport', 'content', 'why', 'audience', 'audience_on', 'instagram', 'email', 'phone', 'stylist', 'stylist_instagram', 'height', 'size', 'jacket_size', 'shirt_size', 'hoodie_size', 'sweater_size', 'jeans_size', 'trousers_size', 'shoe_size', 'address', 'location', 'follow_up_on', 'notes']
 };
 // The dated histories on each entry, and what type each column is.
 const PARTNER_LOGS = {

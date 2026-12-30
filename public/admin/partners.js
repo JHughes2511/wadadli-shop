@@ -4,7 +4,7 @@ import { esc, usd, dollarsToCents, short, today, when, whenIn, daysAway, toast, 
 const COMMS = ['comms', 'Discussion history', 'Add note', [['date', 'Date', 'date'], ['who', 'From / with'], ['summary', 'What was said', 'area']], (r) => [r.date, r.who, r.summary]];
 const ACTIONS = ['actions', 'Action items', 'Add action', [['task', 'What needs doing'], ['owner', 'Who'], ['due', 'Due', 'date'], ['done', 'Done', 'check']], (r) => [r.done ? 'Done' : r.due ? 'Due ' + whenIn(r.due) : 'No date', r.task, r.owner]];
 // Sizes kept for each model or influencer.
-const SIZES = [['jacket_size', 'Jacket size'], ['shirt_size', 'Shirt size'], ['hoodie_size', 'Hoodie size'], ['jeans_size', 'Jeans size (e.g. 32x32)'], ['trousers_size', 'Trousers size (e.g. 32x32)'], ['shoe_size', 'Shoe size (e.g. US 10)']];
+const SIZES = [['jacket_size', 'Jacket size'], ['shirt_size', 'Shirt size'], ['hoodie_size', 'Hoodie size'], ['sweater_size', 'Sweater size'], ['jeans_size', 'Jeans size (e.g. 32x32)'], ['trousers_size', 'Trousers size (e.g. 32x32)'], ['shoe_size', 'Shoe size (e.g. US 10)']];
 export const LISTS = {
   stockist: {
     title: 'Stockists', one: 'store', tab: 'stockists', sort: 'next',
