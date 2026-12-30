@@ -97,13 +97,13 @@ export function partnerView(m, kind, ctx) {
   const todo = kind === 'maker' ? all.flatMap((p) => openActions(p).map((a) => ({ ...a, id: p.id, name: p.name }))).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')) : [];
   m.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${L.title}</h2><div class="row"><button class="b ghost" id="p-csv">Download file (CSV)</button><button class="b" id="p-new">Add ${L.one}</button></div></div>
   <div class="status-grid" style="margin:12px 0">${stats.map(([n, l]) => `<div class="stat"><b>${n}</b>${l}</div>`).join('')}</div>
-  ${dueList.length ? `<div class="card"><b>Due for a follow-up:</b> ${dueList.map((p) => `<a href="#" data-id="${p.id}">${esc(p.name)}</a>`).join(', ')}</div>` : ''}
-  ${todo.length ? `<div class="card"><b>Open action items</b><table>${todo.map((a) => `<tr><td><a href="#" data-id="${a.id}">${esc(a.name)}</a></td><td>${esc(a.task)}</td><td>${esc(a.owner)}</td><td>${esc(a.due)}</td></tr>`).join('')}</table></div>` : ''}
   <div class="filters"><select id="p-st"><option value="">All statuses</option>${Object.entries(L.status).map(([k, l]) => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
     ${facets.map((x) => `<select data-facet="${x.key}"><option value="">${x.label}</option>${x.values.map((v) => `<option value="${esc(v)}" ${f[x.key] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`).join('')}
     <div class="search"><input id="p-q" placeholder="Search name, place or any key word" value="${esc(f.q)}"></div>
     <button class="b ghost" id="p-clear">Clear</button></div>
   <p class="muted" id="p-count"></p>
+  ${dueList.length ? `<div class="card"><b>Due for a follow-up:</b> ${dueList.map((p) => `<a href="#" data-id="${p.id}">${esc(p.name)}</a>`).join(', ')}</div>` : ''}
+  ${todo.length ? `<div class="card"><b>Open action items</b><table>${todo.map((a) => `<tr><td><a href="#" data-id="${a.id}">${esc(a.name)}</a></td><td>${esc(a.task)}</td><td>${esc(a.owner)}</td><td>${esc(a.due)}</td></tr>`).join('')}</table></div>` : ''}
   <div class="card"><table><thead><tr><th>Name</th><th class="hide-sm">${kind === 'person' ? 'Instagram' : 'Contact'}</th><th>Last discussion</th><th>Status</th></tr></thead><tbody id="p-rows"></tbody></table></div>`;
   const open = (id) => { const p = structuredClone(all.find((x) => x.id === Number(id))); p.comms = newest(p.comms); ctx.state.partner = p; ctx.render(); window.scrollTo(0, 0); };
   const bind = (el) => el.querySelectorAll('[data-id]').forEach((n) => { n.onclick = (e) => { e.preventDefault(); open(n.dataset.id); }; });
