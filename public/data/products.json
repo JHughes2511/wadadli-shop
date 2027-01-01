@@ -750,13 +750,20 @@
   },
   {
    "key": "denim",
-   "name": "Denim",
+   "name": "Loose Fit Jeans, Faded Black",
    "price_cents": 0,
    "status": "coming_soon",
    "cat": "denim",
-   "fit": "",
+   "fit": "loose",
    "swap": false,
-   "sizes": [],
+   "sizes": [
+    "26",
+    "28",
+    "30",
+    "32",
+    "34",
+    "36"
+   ],
    "sold_sizes": [],
    "eyebrow": "Wadadli Studio New York",
    "desc": [
@@ -784,6 +791,24 @@
     },
     {
      "src": "/img/photos/denim.jpg",
+     "fit": "cover",
+     "pos": "50% 50%",
+     "blend": "normal"
+    },
+    {
+     "src": "/img/products/denim-flat-front.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/products/denim-flat-back.jpg",
+     "fit": "contain",
+     "pos": "center",
+     "blend": "multiply"
+    },
+    {
+     "src": "/img/photos/denim-folded.jpg",
      "fit": "cover",
      "pos": "50% 50%",
      "blend": "normal"
